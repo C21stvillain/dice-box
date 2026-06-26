@@ -9,8 +9,13 @@ import { simulateRollWithLoaders } from '../../server/roll-simulator-core.js'
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Methods': 'GET, OPTIONS',
-	'Access-Control-Allow-Headers': 'Content-Type',
+	'Access-Control-Allow-Headers': 'Content-Type, x-client',
 }
+
+const REQUIRED_CLIENT_HEADER = 'x-client'
+const REQUIRED_CLIENT_VALUE = 'zindanlar'
+
+const isAuthorizedClient = request => request.headers.get(REQUIRED_CLIENT_HEADER) === REQUIRED_CLIENT_VALUE
 
 let ammoPromise
 const themeDataCache = new Map()
@@ -165,6 +170,11 @@ export default {
 				status: 204,
 				headers: corsHeaders,
 			})
+		}
+
+		// Every real request must carry `x-client: zindanlar`. Reject anything else.
+		if (!isAuthorizedClient(request)) {
+			return jsonResponse({ error: 'Forbidden' }, { status: 403 })
 		}
 
 		const url = new URL(request.url)
