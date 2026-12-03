@@ -5,11 +5,13 @@ import defaultThemeConfig from '../../public/assets/dice-box/themes/default/them
 import smoothMeshData from '../../public/assets/dice-box/themes/smooth/smoothDice.json'
 import smoothThemeConfig from '../../public/assets/dice-box/themes/smooth/theme.config.json'
 import { simulateRollWithLoaders } from '../../server/roll-simulator-core.js'
+import { retryAfterSeconds } from './rateLimit.js'
 
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Methods': 'GET, OPTIONS',
 	'Access-Control-Allow-Headers': 'Content-Type, x-client',
+	'Access-Control-Expose-Headers': 'Retry-After',
 }
 
 const REQUIRED_CLIENT_HEADER = 'x-client'
@@ -168,7 +170,7 @@ const simulateFromRequest = request => {
 }
 
 export default {
-	async fetch(request) {
+	async fetch(request, env) {
 		if (request.method === 'OPTIONS') {
 			return new Response(null, {
 				status: 204,
@@ -197,6 +199,14 @@ export default {
 				headers: {
 					Allow: 'GET, OPTIONS',
 				},
+			})
+		}
+
+		const retryAfter = await retryAfterSeconds(request, env)
+		if (retryAfter) {
+			return jsonResponse({ error: 'Too Many Requests' }, {
+				status: 429,
+				headers: { 'Retry-After': String(retryAfter) },
 			})
 		}
 

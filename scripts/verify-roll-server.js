@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 
 import { simulateRoll } from '../server/roll-simulator.js'
+import { retryAfterSeconds, takeToken } from '../workers/dice-roll/rateLimit.js'
 
 const check = async (name, run) => {
 	await run()
@@ -23,4 +24,24 @@ await check('dice and notation caps', async () => {
 	await assert.rejects(simulateRoll({ notation: '101d6' }), /Maximum dice count is 100/)
 	await assert.rejects(simulateRoll({ notation: `1d6${'+0'.repeat(120)}` }), /too long/)
 	await assert.rejects(simulateRoll({ notation: Array(60).fill('1d6') }), /too long/)
+})
+
+await check('a client gets a burst of 30, then 1 a second', async () => {
+	const at = 1000
+	for (let i = 0; i < 30; i++) {
+		assert.equal(takeToken('a', at), 0)
+	}
+	assert.equal(takeToken('a', at), 1)
+	assert.equal(takeToken('b', at), 0)
+	assert.equal(takeToken('a', at + 1000), 0)
+	assert.equal(takeToken('a', at + 1000), 1)
+})
+
+await check('the binding can refuse, its failure does not, and an unnamed client is not limited', async () => {
+	const from = ip => new Request('https://x/api/roll', { headers: ip ? { 'CF-Connecting-IP': ip } : {} })
+	assert.equal(await retryAfterSeconds(from('c'), { ROLL_LIMITER: { limit: async () => ({ success: false }) } }), 60)
+	assert.equal(await retryAfterSeconds(from('c'), { ROLL_LIMITER: { limit: async () => { throw new Error('down') } } }), 0)
+	for (let i = 0; i < 100; i++) {
+		assert.equal(await retryAfterSeconds(from()), 0)
+	}
 })

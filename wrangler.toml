@@ -2,6 +2,16 @@ name = "dice-box-roll-api"
 main = "workers/dice-roll/index.js"
 compatibility_date = "2026-05-28"
 
+# Per client address, on top of the in-memory burst limit in workers/dice-roll/rateLimit.js.
+# If a deploy refuses this block, delete it: the in-memory limit still applies.
+[[ratelimits]]
+name = "ROLL_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 90
+period = 60
+
 # Paid Workers can raise CPU time if real physics rolls need more room:
 # [limits]
 # cpu_ms = 30000
