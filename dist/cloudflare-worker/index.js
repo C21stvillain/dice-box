@@ -58489,6 +58489,8 @@ var defaultRollOptions = {
   maxSides: 100,
   maxRerollDepth: 100
 };
+var maxChainMs = 6e4;
+var maxChainDieFrames = 15e4;
 var stopRule = {
   flatCos: Math.cos(4 * Math.PI / 180),
   // leaning: "all but stopped" speeds, and how many frames in a row before the tip
@@ -59253,6 +59255,8 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
   const frameStride = 8;
   const dt = 1e3 / options.frameRate;
   const maxFrames = Math.ceil(options.maxDurationMs / dt);
+  const chainFrames = Math.ceil(maxChainMs / dt);
+  let endFrame = maxFrames;
   const pushFrame = /* @__PURE__ */ __name(() => {
     const row = /* @__PURE__ */ new Map();
     renderDice.forEach((die) => {
@@ -59331,7 +59335,7 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
   let rerollCount = 0;
   let complete = false;
   try {
-    for (let frame = 0; frame < maxFrames; frame++) {
+    for (let frame = 0; frame < endFrame; frame++) {
       while (scheduledDice.length && scheduledDice[0].delayMs <= elapsed) {
         const renderDie = scheduledDice.shift();
         const body = physics.addDie(renderDie);
@@ -59413,9 +59417,11 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
         });
         renderDice.slice(previousRenderDiceCount).forEach(scheduleDie);
         rerollCount++;
+        const room = Math.min(chainFrames, Math.floor(maxChainDieFrames / renderDice.length));
+        endFrame = Math.max(endFrame, Math.min(frame + 1 + maxFrames, room));
       }
       elapsed += dt;
-      if (frame === maxFrames - 1) {
+      if (frame === endFrame - 1) {
         timedOut = true;
       }
     }
@@ -59432,6 +59438,9 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
   }
   if (!complete && !finalResult) {
     timedOut = true;
+    if (rerollCount) {
+      throw new Error(`Roll notation was still rerolling or exploding when its ${Math.round(endFrame * dt / 1e3)} s of simulation ran out.`);
+    }
     if (results) {
       finalResult = computeFinalResult(parsedRoll.parsedTree, results, {
         originalNotation: parsedRoll.originalNotation || (Array.isArray(notation) ? notation.join(",") : String(notation)),

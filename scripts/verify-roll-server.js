@@ -101,6 +101,22 @@ await check('dice do not freeze leaning', async () => {
 	}
 })
 
+await check('an exploded die gets its own time to be thrown', async () => {
+	for (const [notation, dice, seeds] of [['1d6!', 1, 300], ['6d6!', 6, 300], ['20d6!', 20, 20]]) {
+		let longest = 0
+		for (let i = 0; i < seeds; i++) {
+			const trace = await simulateRoll({ notation, seed: `t${i}` })
+			const values = trace.metadata.rolls.map(roll => roll.value)
+			assert.equal(values.length, dice + values.filter(value => value === 6).length, `${notation} seed t${i}`)
+			assert.equal(trace.metadata.finalResult.value, values.reduce((sum, value) => sum + value, 0))
+			longest = Math.max(longest, trace.metadata.frame.durationMs)
+		}
+		if (dice > 1) assert.ok(longest > 10000, `${notation}: no chain outlasted one throw's time`)
+	}
+	// a chain that cannot end inside the ceiling says so
+	await assert.rejects(simulateRoll({ notation: '20d6!>2', seed: 't0' }), /still rerolling or exploding/)
+})
+
 await check('a bad mesh entry is refused', async () => {
 	for (const mesh of ['d7:smooth', 'd6', 'd6:../x', 'd6:smooth:1']) {
 		await assert.rejects(simulateRoll({ notation: '1d6', mesh }), /Invalid mesh entry/)

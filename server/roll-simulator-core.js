@@ -36,6 +36,12 @@ export const defaultRollOptions = {
 // `maxTips` times, each harder than the last. Measured on 2000 seeds: under 0.1% of any die type
 // thrown alone ends leaning and 1.8% of the dice in a 12d20; those throws run over 4 s less often
 // than before it. A crowd of 20 or more can take up to a second longer.
+// `maxDurationMs` is the time one throw gets. A reroll or exploded die is thrown after the others rest,
+// so each one starts that time again, up to this much recording in all. A recording costs memory by
+// frames times dice, so a crowd gets less.
+const maxChainMs = 60000
+const maxChainDieFrames = 150000
+
 const stopRule = {
 	flatCos: Math.cos(4 * Math.PI / 180),
 	// leaning: "all but stopped" speeds, and how many frames in a row before the tip
@@ -873,6 +879,8 @@ export const simulateRollWithLoaders = async ({
 	const frameStride = 8
 	const dt = 1000 / options.frameRate
 	const maxFrames = Math.ceil(options.maxDurationMs / dt)
+	const chainFrames = Math.ceil(maxChainMs / dt)
+	let endFrame = maxFrames
 
 	const pushFrame = () => {
 		const row = new Map()
@@ -958,7 +966,7 @@ export const simulateRollWithLoaders = async ({
 	let rerollCount = 0
 	let complete = false
 	try {
-		for (let frame = 0; frame < maxFrames; frame++) {
+		for (let frame = 0; frame < endFrame; frame++) {
 			while (scheduledDice.length && scheduledDice[0].delayMs <= elapsed) {
 				const renderDie = scheduledDice.shift()
 				const body = physics.addDie(renderDie)
@@ -1051,9 +1059,11 @@ export const simulateRollWithLoaders = async ({
 				})
 				renderDice.slice(previousRenderDiceCount).forEach(scheduleDie)
 				rerollCount++
+				const room = Math.min(chainFrames, Math.floor(maxChainDieFrames / renderDice.length))
+				endFrame = Math.max(endFrame, Math.min(frame + 1 + maxFrames, room))
 			}
 			elapsed += dt
-			if (frame === maxFrames - 1) {
+			if (frame === endFrame - 1) {
 				timedOut = true
 			}
 		}
@@ -1071,6 +1081,9 @@ export const simulateRollWithLoaders = async ({
 
 	if (!complete && !finalResult) {
 		timedOut = true
+		if (rerollCount) {
+			throw new Error(`Roll notation was still rerolling or exploding when its ${Math.round(endFrame * dt / 1000)} s of simulation ran out.`)
+		}
 		if (results) {
 			finalResult = computeFinalResult(parsedRoll.parsedTree, results, {
 				originalNotation: parsedRoll.originalNotation || (Array.isArray(notation) ? notation.join(',') : String(notation)),
