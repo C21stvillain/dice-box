@@ -1656,6 +1656,7 @@ const ql = class ql {
       G,
       {
         basePath: u,
+        envPath: `${this.config.origin}${this.config.assetPath}environments/`,
         meshFilePath: e,
         meshName: s,
         theme: X

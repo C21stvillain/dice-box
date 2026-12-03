@@ -58486,6 +58486,46 @@ var defaultRollOptions = {
   maxSides: 100,
   maxRerollDepth: 100
 };
+var optionRanges = {
+  width: [600, 2560],
+  height: [600, 1440],
+  frameRate: [24, 60],
+  delay: [0, 100],
+  scale: [2, 10],
+  mass: [0.1, 10],
+  gravity: [0, 10],
+  spinForce: [0, 20],
+  throwForce: [0, 20],
+  settleTimeout: [500, 1e4],
+  maxDurationMs: [1e3, 15e3]
+};
+var clamp = /* @__PURE__ */ __name((value, [min, max]) => Math.max(min, Math.min(value, max)), "clamp");
+var clampOptions = /* @__PURE__ */ __name((options) => {
+  for (const [key, range] of Object.entries(optionRanges)) {
+    const value = Number(options[key]);
+    options[key] = clamp(Number.isFinite(value) ? value : defaultRollOptions[key], range);
+  }
+  return options;
+}, "clampOptions");
+var physicsProfiles = {
+  default: {},
+  stone: { mass: 4, gravity: 2, spinForce: 4, throwForce: 4, friction: 0.9, restitution: 0.05 },
+  metal: { mass: 3, gravity: 1.6, spinForce: 5, throwForce: 5, friction: 0.6, restitution: 0.3 },
+  wood: { mass: 1.6, gravity: 1.2, spinForce: 5, throwForce: 5, friction: 0.9, restitution: 0.25 },
+  light: { mass: 0.4, gravity: 0.7, spinForce: 7, throwForce: 3, restitution: 0.6, linearDamping: 0.45, angularDamping: 0.35 }
+};
+var dieScaleRange = [0.6, 2];
+var dieKeys = ["d4", "d6", "d8", "d10", "d12", "d20", "d100"];
+var parseByDie = /* @__PURE__ */ __name((text, name, read2) => Object.fromEntries((text ? String(text).split(",") : []).map((entry) => {
+  const [die, raw, ...rest] = entry.split(":");
+  const value = raw === void 0 ? void 0 : read2(raw);
+  if (!dieKeys.includes(die) || value === void 0 || rest.length) {
+    const error = new Error(`Invalid ${name} entry '${entry}'.`);
+    error.statusCode = 400;
+    throw error;
+  }
+  return [die, value];
+})), "parseByDie");
 var hashSeed = /* @__PURE__ */ __name((seed) => {
   let hash = 2166136261;
   const seedString = String(seed);
@@ -58535,7 +58575,7 @@ var normalizeSides2 = /* @__PURE__ */ __name((sides) => {
   }
   return { sides };
 }, "normalizeSides");
-var buildRollData = /* @__PURE__ */ __name(({ parsedNotation, themeData, theme, themeColor, delay }) => {
+var buildRollData = /* @__PURE__ */ __name(({ parsedNotation, lookFor, delay }) => {
   const groups = [];
   const rolls = [];
   const renderDice = [];
@@ -58545,16 +58585,13 @@ var buildRollData = /* @__PURE__ */ __name(({ parsedNotation, themeData, theme, 
   let collectionId = 0;
   let newStartPoint = true;
   let primaryIndex = 0;
-  const colorSuffix = getColorSuffix(themeData, themeColor);
   parsedNotation.forEach((notation) => {
     const groupId = groupIndex++;
     const normalized = normalizeSides2(notation.sides);
     const sides = normalized.sides;
     const data = notation.data || normalized.data;
     const dieType = normalizeDieType(sides);
-    if (!themeData.diceAvailable.includes(dieType)) {
-      throw new Error(`${dieType} is not available in theme '${theme}'.`);
-    }
+    const { theme, themeColor, meshName, colorSuffix, look } = lookFor(dieType);
     const group = {
       id: groupId,
       qty: notation.qty,
@@ -58576,7 +58613,8 @@ var buildRollData = /* @__PURE__ */ __name(({ parsedNotation, themeData, theme, 
         id,
         theme,
         themeColor,
-        meshName: themeData.meshName
+        meshName,
+        ...look
       };
       rolls.push(roll);
       group.rolls.push(roll);
@@ -58609,16 +58647,13 @@ var buildRollData = /* @__PURE__ */ __name(({ parsedNotation, themeData, theme, 
   });
   return { groups, rolls, renderDice };
 }, "buildRollData");
-var appendRequestedRollData = /* @__PURE__ */ __name(({ requestedRoll, groups, rolls, renderDice, themeData, theme, themeColor, delay, elapsed }) => {
+var appendRequestedRollData = /* @__PURE__ */ __name(({ requestedRoll, groups, rolls, renderDice, lookFor, delay, elapsed }) => {
   const groupId = groups.length;
   const rollId = rolls.length;
   const id = rolls.length;
   const sides = requestedRoll.sides === "fate" ? "fate" : requestedRoll.sides;
   const dieType = normalizeDieType(sides);
-  const colorSuffix = getColorSuffix(themeData, themeColor);
-  if (!themeData.diceAvailable.includes(dieType)) {
-    throw new Error(`${dieType} is not available in theme '${theme}'.`);
-  }
+  const { theme, themeColor, meshName, colorSuffix, look } = lookFor(dieType);
   const group = {
     id: groupId,
     qty: 1,
@@ -58638,7 +58673,8 @@ var appendRequestedRollData = /* @__PURE__ */ __name(({ requestedRoll, groups, r
     id,
     theme,
     themeColor,
-    meshName: themeData.meshName,
+    meshName,
+    ...look,
     reroll: true
   };
   rolls.push(roll);
@@ -58673,20 +58709,25 @@ var computeMass = /* @__PURE__ */ __name((mass = defaultRollOptions.mass) => 1 +
 var computeSpin = /* @__PURE__ */ __name((spin = defaultRollOptions.spinForce, spinScale = 40) => spin / spinScale, "computeSpin");
 var computeThrowForce = /* @__PURE__ */ __name((throwForce = defaultRollOptions.throwForce, mass = defaultRollOptions.mass, scale = defaultRollOptions.scale) => throwForce / 2 / mass * (1 + scale / 6), "computeThrowForce");
 var computeStartingHeight = /* @__PURE__ */ __name((height = defaultRollOptions.startingHeight) => height < 1 ? 1 : height, "computeStartingHeight");
-var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, random }) => {
-  const config = {
-    ...options,
-    gravity: computeGravity(options.gravity, options.mass),
-    mass: computeMass(options.mass),
-    spinForce: computeSpin(options.spinForce),
-    throwForce: computeThrowForce(options.throwForce, options.mass, options.scale),
-    startingHeight: computeStartingHeight(options.startingHeight)
-  };
+var toPhysics = /* @__PURE__ */ __name((options) => ({
+  ...options,
+  gravity: computeGravity(options.gravity, options.mass),
+  mass: computeMass(options.mass),
+  spinForce: computeSpin(options.spinForce),
+  throwForce: computeThrowForce(options.throwForce, options.mass, options.scale),
+  startingHeight: computeStartingHeight(options.startingHeight)
+}), "toPhysics");
+var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themes, options, random }) => {
+  const config = toPhysics(options);
+  const configFor = /* @__PURE__ */ __name(({ physicsProfile, dieScale = 1 }) => physicsProfile || dieScale !== 1 ? toPhysics({ ...options, ...physicsProfiles[physicsProfile], scale: options.scale * dieScale }) : config, "configFor");
   const aspect = options.width / options.height;
   const tmpBtTrans = new Ammo.btTransform();
   const colliders = {};
+  const hulls = /* @__PURE__ */ new Map();
   const boxParts = [];
-  const vec = /* @__PURE__ */ __name((x, y, z) => new Ammo.btVector3(x, y, z), "vec");
+  const temps = [];
+  const keep = /* @__PURE__ */ __name((object) => (temps.push(object), object), "keep");
+  const vec = /* @__PURE__ */ __name((x, y, z) => keep(new Ammo.btVector3(x, y, z)), "vec");
   const rigidBodies = [];
   const collisionShapes = [];
   const motionStates = [];
@@ -58713,21 +58754,25 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
       tossX ? tossFromTop ? yMax : yMin : yEnvelope
     ];
   }, "setStartPosition");
-  const createConvexHull = /* @__PURE__ */ __name((mesh) => {
+  const createConvexHull = /* @__PURE__ */ __name((mesh, scale) => {
     const convexMesh = new Ammo.btConvexHullShape();
     for (let i = 0; i < mesh.positions.length; i += 3) {
       convexMesh.addPoint(vec(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]), true);
     }
-    convexMesh.setLocalScaling(vec(mesh.scaling[0] * config.scale, mesh.scaling[1] * config.scale, mesh.scaling[2] * config.scale));
+    convexMesh.setLocalScaling(vec(mesh.scaling[0] * scale, mesh.scaling[1] * scale, mesh.scaling[2] * scale));
     collisionShapes.push(convexMesh);
     return convexMesh;
   }, "createConvexHull");
-  themeData.colliders.forEach((model) => {
-    colliders[`${themeData.meshName}_${model.name}`] = {
-      ...model,
-      convexHull: createConvexHull(model)
-    };
-  });
+  themes.forEach((themeData) => themeData.colliders.forEach((model) => {
+    colliders[`${themeData.meshName}_${model.name}`] = model;
+  }));
+  const hullFor = /* @__PURE__ */ __name((key, scale) => {
+    const cacheKey = `${key}@${scale}`;
+    if (!hulls.has(cacheKey)) {
+      hulls.set(cacheKey, createConvexHull(colliders[key], scale));
+    }
+    return hulls.get(cacheKey);
+  }, "hullFor");
   const createRigidBody = /* @__PURE__ */ __name((collisionShape, params) => {
     const {
       mass = 0.1,
@@ -58740,12 +58785,14 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
         -1
       ],
       friction = config.friction,
-      restitution = config.restitution
+      restitution = config.restitution,
+      linearDamping = config.linearDamping,
+      angularDamping = config.angularDamping
     } = params;
     const transform = new Ammo.btTransform();
     transform.setIdentity();
     transform.setOrigin(vec(pos[0], pos[1], pos[2]));
-    transform.setRotation(new Ammo.btQuaternion(quat[0], quat[1], quat[2], quat[3]));
+    transform.setRotation(keep(new Ammo.btQuaternion(quat[0], quat[1], quat[2], quat[3])));
     transforms.push(transform);
     const motionState = new Ammo.btDefaultMotionState(transform);
     motionStates.push(motionState);
@@ -58763,7 +58810,7 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
     rigidBody.setCollisionFlags(collisionFlags);
     rigidBody.setFriction(friction);
     rigidBody.setRestitution(restitution);
-    rigidBody.setDamping(config.linearDamping, config.angularDamping);
+    rigidBody.setDamping(linearDamping, angularDamping);
     return rigidBody;
   }, "createRigidBody");
   const setupPhysicsWorld = /* @__PURE__ */ __name(() => {
@@ -58811,16 +58858,16 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
     addBoxPart("box_wall_east", [size * aspect / -2 - 0.5, 0, 0], wallEast);
     addBoxPart("box_wall_west", [size * aspect / 2 + 0.5, 0, 0], wallWest);
   }, "addBoxToWorld");
-  const rollDie = /* @__PURE__ */ __name((die) => {
+  const rollDie = /* @__PURE__ */ __name((die, own) => {
     die.setLinearVelocity(vec(
-      randomRange(random, -config.startPosition[0] * 0.5, -config.startPosition[0] * config.throwForce),
+      randomRange(random, -config.startPosition[0] * 0.5, -config.startPosition[0] * own.throwForce),
       randomRange(random, -config.startPosition[1], -config.startPosition[1] * 2),
-      randomRange(random, -config.startPosition[2] * 0.5, -config.startPosition[2] * config.throwForce)
+      randomRange(random, -config.startPosition[2] * 0.5, -config.startPosition[2] * own.throwForce)
     ));
     const flippy = random() > 0.5 ? 1 : -1;
-    const spinny = randomRange(random, config.spinForce * 0.5, config.spinForce);
+    const spinny = randomRange(random, own.spinForce * 0.5, own.spinForce);
     const force = vec(spinny * flippy, spinny * -flippy, spinny * flippy);
-    const scale = Math.abs(config.scale - 1) + config.scale * config.scale * (die.mass / config.mass) * 0.75;
+    const scale = Math.abs(own.scale - 1) + own.scale * own.scale * (die.mass / own.mass) * 0.75;
     die.applyImpulse(force, vec(scale, scale, scale));
   }, "rollDie");
   const addDie = /* @__PURE__ */ __name((renderDie) => {
@@ -58828,21 +58875,30 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
       setStartPosition();
     }
     const dieType = normalizeDieType(renderDie.sides);
-    const collider = colliders[`${themeData.meshName}_${dieType}_collider`];
+    const key = `${renderDie.meshName}_${dieType}_collider`;
+    const collider = colliders[key];
     if (!collider) {
       throw new Error(`No collider found for ${dieType}.`);
     }
+    const own = configFor(renderDie);
     const colliderMass = collider.physicsMass || 0.1;
-    const mass = colliderMass * config.mass * config.scale;
-    const body = createRigidBody(collider.convexHull, {
+    const mass = colliderMass * own.mass * own.scale;
+    const body = createRigidBody(hullFor(key, own.scale), {
       mass,
-      pos: config.startPosition
+      pos: config.startPosition,
+      friction: own.friction,
+      restitution: own.restitution,
+      linearDamping: own.linearDamping,
+      angularDamping: own.angularDamping
     });
     body.id = renderDie.id;
     body.timeout = config.settleTimeout;
     body.mass = mass;
     physicsWorld.addRigidBody(body);
-    rollDie(body);
+    if (own.gravity !== config.gravity) {
+      body.setGravity(vec(0, -9.81 * own.gravity, 0));
+    }
+    rollDie(body, own);
     return body;
   }, "addDie");
   const getTransform = /* @__PURE__ */ __name((body) => {
@@ -58900,6 +58956,12 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themeData, options, r
     try {
       Ammo.destroy(physicsWorld);
     } catch (e) {
+    }
+    for (const object of [solver, broadphase, dispatcher, ...temps]) {
+      try {
+        Ammo.destroy(object);
+      } catch (e) {
+      }
     }
     try {
       Ammo.destroy(collisionConfiguration);
@@ -59028,22 +59090,52 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
     error.statusCode = 400;
     throw error;
   }
+  if (String(notation).length > defaultRollOptions.maxNotationLength) {
+    const error = new Error(`Roll notation is too long. Maximum length is ${defaultRollOptions.maxNotationLength} characters.`);
+    error.statusCode = 400;
+    throw error;
+  }
   const cleanIncomingOptions = Object.fromEntries(Object.entries(incomingOptions).filter(([, value]) => value !== void 0));
-  const options = {
+  const options = clampOptions({
     ...defaultRollOptions,
     ...cleanIncomingOptions,
     theme,
     themeColor
-  };
-  options.maxDurationMs = Math.max(1e3, Math.min(Number(options.maxDurationMs) || defaultRollOptions.maxDurationMs, 3e4));
+  });
   if (typeof getAmmo2 !== "function" || typeof loadThemeData2 !== "function") {
     throw new Error("simulateRollWithLoaders requires getAmmo and loadThemeData loader functions.");
   }
   const random = seed === void 0 || seed === null || seed === "" ? Math.random : seededRandom(seed);
-  const [Ammo, themeData] = await Promise.all([
+  const meshByDie = parseByDie(options.mesh, "mesh", (name) => /^[\w-]+$/.test(name) ? name : void 0);
+  const profileByDie = parseByDie(options.profile, "profile", (name) => Object.hasOwn(physicsProfiles, name) ? name : void 0);
+  const scaleByDie = parseByDie(options.dieScale, "dieScale", (text) => Number(text) > 0 ? clamp(Number(text), dieScaleRange) : void 0);
+  const families = [.../* @__PURE__ */ new Set([theme, ...Object.values(meshByDie)])];
+  const [Ammo, ...themes] = await Promise.all([
     getAmmo2(),
-    loadThemeData2({ theme })
+    ...families.map((family) => loadThemeData2({ theme: family }))
   ]);
+  const themeByName = Object.fromEntries(families.map((family, index) => [family, themes[index]]));
+  const themeData = themeByName[theme];
+  const lookFor = /* @__PURE__ */ __name((dieType) => {
+    const family = meshByDie[dieType] ?? theme;
+    const data = themeByName[family];
+    if (!data.diceAvailable.includes(dieType)) {
+      throw new Error(`${dieType} is not available in theme '${family}'.`);
+    }
+    const physicsProfile = profileByDie[dieType];
+    const dieScale = scaleByDie[dieType];
+    return {
+      theme: family,
+      themeColor,
+      meshName: data.meshName,
+      colorSuffix: getColorSuffix(data, themeColor),
+      // carried on the die only when set: the replay draws it at `dieScale`
+      look: {
+        ...physicsProfile && physicsProfile !== "default" ? { physicsProfile } : {},
+        ...dieScale && dieScale !== 1 ? { dieScale } : {}
+      }
+    };
+  }, "lookFor");
   const parsedRoll = parseRollNotationInput(notation, themeData.diceAvailable, {
     maxNotationLength: options.maxNotationLength,
     maxDiceCount: options.maxDiceCount,
@@ -59052,8 +59144,8 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
     allowRerollingMods: true
   });
   const parsedNotation = parsedRoll.diceGroups;
-  const { groups, rolls, renderDice } = buildRollData({ parsedNotation, themeData, theme, themeColor, delay: options.delay });
-  const physics = createPhysicsContext({ Ammo, themeData, options, random });
+  const { groups, rolls, renderDice } = buildRollData({ parsedNotation, lookFor, delay: options.delay });
+  const physics = createPhysicsContext({ Ammo, themes, options, random });
   const stateById = /* @__PURE__ */ new Map();
   const ensureState = /* @__PURE__ */ __name((die) => {
     if (!stateById.has(die.id)) {
@@ -59101,7 +59193,7 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
     const valueByRenderId = /* @__PURE__ */ new Map();
     renderDice.forEach((renderDie) => {
       const state = stateById.get(renderDie.id);
-      valueByRenderId.set(renderDie.id, resolveDieValue({ renderDie, state, themeData }));
+      valueByRenderId.set(renderDie.id, resolveDieValue({ renderDie, state, themeData: themeByName[renderDie.theme] }));
     });
     rollResults = rolls.map((roll) => {
       let value = valueByRenderId.get(roll.id);
@@ -59215,9 +59307,7 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
           groups,
           rolls,
           renderDice,
-          themeData,
-          theme,
-          themeColor,
+          lookFor,
           delay: options.delay,
           elapsed
         });
@@ -59294,12 +59384,54 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
   };
 }, "simulateRollWithLoaders");
 
+// workers/dice-roll/rateLimit.js
+var bucketLimits = { burst: 30, refillPerSecond: 1 };
+var bindingPeriodSeconds = 60;
+var buckets = /* @__PURE__ */ new Map();
+var MAX_TRACKED_CLIENTS = 5e3;
+var takeToken = /* @__PURE__ */ __name((key, now = Date.now()) => {
+  const { burst, refillPerSecond } = bucketLimits;
+  if (buckets.size >= MAX_TRACKED_CLIENTS && !buckets.has(key)) {
+    buckets.clear();
+  }
+  const bucket = buckets.get(key) || { tokens: burst, at: now };
+  bucket.tokens = Math.min(burst, bucket.tokens + (now - bucket.at) / 1e3 * refillPerSecond);
+  bucket.at = now;
+  buckets.set(key, bucket);
+  if (bucket.tokens < 1) {
+    return Math.ceil((1 - bucket.tokens) / refillPerSecond);
+  }
+  bucket.tokens -= 1;
+  return 0;
+}, "takeToken");
+var retryAfterSeconds = /* @__PURE__ */ __name(async (request, env = {}) => {
+  const client = request.headers.get("CF-Connecting-IP");
+  if (!client) {
+    return 0;
+  }
+  const wait = takeToken(client);
+  if (wait || !env.ROLL_LIMITER) {
+    return wait;
+  }
+  try {
+    const { success } = await env.ROLL_LIMITER.limit({ key: client });
+    return success ? 0 : bindingPeriodSeconds;
+  } catch (error) {
+    console.warn("ROLL_LIMITER failed:", error?.message);
+    return 0;
+  }
+}, "retryAfterSeconds");
+
 // workers/dice-roll/index.js
 var corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+  "Access-Control-Allow-Headers": "Content-Type, x-client",
+  "Access-Control-Expose-Headers": "Retry-After"
 };
+var REQUIRED_CLIENT_HEADER = "x-client";
+var REQUIRED_CLIENT_VALUE = "zindanlar";
+var isAuthorizedClient = /* @__PURE__ */ __name((request) => request.headers.get(REQUIRED_CLIENT_HEADER) === REQUIRED_CLIENT_VALUE, "isAuthorizedClient");
 var ammoPromise;
 var themeDataCache = /* @__PURE__ */ new Map();
 var bundledThemes = {
@@ -59346,6 +59478,10 @@ var instantiateWasmModule = /* @__PURE__ */ __name((moduleOrBytes, imports, rece
 var getAmmo = /* @__PURE__ */ __name(async () => {
   if (!ammoPromise) {
     ammoPromise = ammo_worker_es_default.call(globalThis, {
+      // an abort (out of memory) leaves the instance dead: the next request builds a new one
+      onAbort() {
+        ammoPromise = void 0;
+      },
       instantiateWasm(imports, receiveInstance) {
         return instantiateWasmModule(ammoWasm, imports, receiveInstance);
       }
@@ -59406,6 +59542,9 @@ var simulateFromRequest = /* @__PURE__ */ __name((request) => {
   return simulateRollWithLoaders({
     notation: getNotation(params),
     theme: params.get("theme") || void 0,
+    mesh: params.get("mesh") || void 0,
+    profile: params.get("profile") || void 0,
+    dieScale: params.get("dieScale") || void 0,
     themeColor: params.get("themeColor") || void 0,
     seed: params.get("seed") || void 0,
     width: numberParam(params, "width"),
@@ -59424,12 +59563,15 @@ var simulateFromRequest = /* @__PURE__ */ __name((request) => {
   });
 }, "simulateFromRequest");
 var index_default = {
-  async fetch(request) {
+  async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: corsHeaders
       });
+    }
+    if (!isAuthorizedClient(request)) {
+      return jsonResponse({ error: "Forbidden" }, { status: 403 });
     }
     const url = new URL(request.url);
     if (url.pathname !== "/api/roll") {
@@ -59448,14 +59590,25 @@ var index_default = {
         }
       });
     }
+    const retryAfter = await retryAfterSeconds(request, env);
+    if (retryAfter) {
+      return jsonResponse({ error: "Too Many Requests" }, {
+        status: 429,
+        headers: { "Retry-After": String(retryAfter) }
+      });
+    }
     try {
       const payload = await simulateFromRequest(request);
       return jsonResponse(payload);
     } catch (error) {
+      const crashed = error instanceof WebAssembly.RuntimeError;
+      if (crashed) {
+        ammoPromise = void 0;
+      }
       return jsonResponse({
         error: error.message || "Unable to simulate roll"
       }, {
-        status: error.statusCode || 400
+        status: error.statusCode || (crashed ? 500 : 400)
       });
     }
   }
