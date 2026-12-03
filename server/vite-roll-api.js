@@ -36,6 +36,7 @@ const handleRollApi = async (req, res, next) => {
 		const payload = await simulateRoll({
 			notation: getNotation(url.searchParams),
 			theme: url.searchParams.get('theme') || undefined,
+			mesh: url.searchParams.get('mesh') || undefined,
 			themeColor: url.searchParams.get('themeColor') || undefined,
 			seed: url.searchParams.get('seed') || undefined,
 			width: numberParam(url.searchParams, 'width'),

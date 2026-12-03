@@ -55,6 +55,22 @@ const clampOptions = options => {
 	return options
 }
 
+// Per-die settings are keyed by the die the player picked a theme for; a percentile die's
+// ones die belongs to the d100.
+const dieKeys = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100']
+
+// `d6:default,d20:smooth` -> { d6: 'default', d20: 'smooth' }. `read` returns undefined to refuse a value.
+const parseByDie = (text, name, read) => Object.fromEntries((text ? String(text).split(',') : []).map(entry => {
+	const [die, raw, ...rest] = entry.split(':')
+	const value = raw === undefined ? undefined : read(raw)
+	if (!dieKeys.includes(die) || value === undefined || rest.length) {
+		const error = new Error(`Invalid ${name} entry '${entry}'.`)
+		error.statusCode = 400
+		throw error
+	}
+	return [die, value]
+}))
+
 const hashSeed = seed => {
 	let hash = 2166136261
 	const seedString = String(seed)
@@ -117,7 +133,7 @@ const normalizeSides = sides => {
 	return { sides }
 }
 
-const buildRollData = ({ parsedNotation, themeData, theme, themeColor, delay }) => {
+const buildRollData = ({ parsedNotation, lookFor, delay }) => {
 	const groups = []
 	const rolls = []
 	const renderDice = []
@@ -127,7 +143,6 @@ const buildRollData = ({ parsedNotation, themeData, theme, themeColor, delay }) 
 	let collectionId = 0
 	let newStartPoint = true
 	let primaryIndex = 0
-	const colorSuffix = getColorSuffix(themeData, themeColor)
 
 	parsedNotation.forEach(notation => {
 		const groupId = groupIndex++
@@ -136,9 +151,7 @@ const buildRollData = ({ parsedNotation, themeData, theme, themeColor, delay }) 
 		const data = notation.data || normalized.data
 		const dieType = normalizeDieType(sides)
 
-		if (!themeData.diceAvailable.includes(dieType)) {
-			throw new Error(`${dieType} is not available in theme '${theme}'.`)
-		}
+		const { theme, themeColor, meshName, colorSuffix } = lookFor(dieType)
 
 		const group = {
 			id: groupId,
@@ -162,7 +175,7 @@ const buildRollData = ({ parsedNotation, themeData, theme, themeColor, delay }) 
 				id,
 				theme,
 				themeColor,
-				meshName: themeData.meshName,
+				meshName,
 			}
 			rolls.push(roll)
 			group.rolls.push(roll)
@@ -201,17 +214,13 @@ const buildRollData = ({ parsedNotation, themeData, theme, themeColor, delay }) 
 	return { groups, rolls, renderDice }
 }
 
-const appendRequestedRollData = ({ requestedRoll, groups, rolls, renderDice, themeData, theme, themeColor, delay, elapsed }) => {
+const appendRequestedRollData = ({ requestedRoll, groups, rolls, renderDice, lookFor, delay, elapsed }) => {
 	const groupId = groups.length
 	const rollId = rolls.length
 	const id = rolls.length
 	const sides = requestedRoll.sides === 'fate' ? 'fate' : requestedRoll.sides
 	const dieType = normalizeDieType(sides)
-	const colorSuffix = getColorSuffix(themeData, themeColor)
-
-	if (!themeData.diceAvailable.includes(dieType)) {
-		throw new Error(`${dieType} is not available in theme '${theme}'.`)
-	}
+	const { theme, themeColor, meshName, colorSuffix } = lookFor(dieType)
 
 	const group = {
 		id: groupId,
@@ -232,7 +241,7 @@ const appendRequestedRollData = ({ requestedRoll, groups, rolls, renderDice, the
 		id,
 		theme,
 		themeColor,
-		meshName: themeData.meshName,
+		meshName,
 		reroll: true,
 	}
 
@@ -273,7 +282,7 @@ const computeSpin = (spin = defaultRollOptions.spinForce, spinScale = 40) => spi
 const computeThrowForce = (throwForce = defaultRollOptions.throwForce, mass = defaultRollOptions.mass, scale = defaultRollOptions.scale) => throwForce / 2 / mass * (1 + scale / 6)
 const computeStartingHeight = (height = defaultRollOptions.startingHeight) => height < 1 ? 1 : height
 
-const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
+const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 	const config = {
 		...options,
 		gravity: computeGravity(options.gravity, options.mass),
@@ -330,12 +339,12 @@ const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
 		return convexMesh
 	}
 
-	themeData.colliders.forEach(model => {
+	themes.forEach(themeData => themeData.colliders.forEach(model => {
 		colliders[`${themeData.meshName}_${model.name}`] = {
 			...model,
 			convexHull: createConvexHull(model),
 		}
-	})
+	}))
 
 	const createRigidBody = (collisionShape, params) => {
 		const {
@@ -448,7 +457,7 @@ const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
 			setStartPosition()
 		}
 		const dieType = normalizeDieType(renderDie.sides)
-		const collider = colliders[`${themeData.meshName}_${dieType}_collider`]
+		const collider = colliders[`${renderDie.meshName}_${dieType}_collider`]
 		if (!collider) {
 			throw new Error(`No collider found for ${dieType}.`)
 		}
@@ -662,10 +671,23 @@ export const simulateRollWithLoaders = async ({
 	}
 
 	const random = seed === undefined || seed === null || seed === '' ? Math.random : seededRandom(seed)
-	const [Ammo, themeData] = await Promise.all([
+	// `theme` names the mesh family of every die that `mesh` does not
+	const meshByDie = parseByDie(options.mesh, 'mesh', name => /^[\w-]+$/.test(name) ? name : undefined)
+	const families = [...new Set([theme, ...Object.values(meshByDie)])]
+	const [Ammo, ...themes] = await Promise.all([
 		getAmmo(),
-		loadThemeData({ theme }),
+		...families.map(family => loadThemeData({ theme: family })),
 	])
+	const themeByName = Object.fromEntries(families.map((family, index) => [family, themes[index]]))
+	const themeData = themeByName[theme]
+	const lookFor = dieType => {
+		const family = meshByDie[dieType] ?? theme
+		const data = themeByName[family]
+		if (!data.diceAvailable.includes(dieType)) {
+			throw new Error(`${dieType} is not available in theme '${family}'.`)
+		}
+		return { theme: family, themeColor, meshName: data.meshName, colorSuffix: getColorSuffix(data, themeColor) }
+	}
 	const parsedRoll = parseRollNotationInput(notation, themeData.diceAvailable, {
 		maxNotationLength: options.maxNotationLength,
 		maxDiceCount: options.maxDiceCount,
@@ -674,8 +696,8 @@ export const simulateRollWithLoaders = async ({
 		allowRerollingMods: true,
 	})
 	const parsedNotation = parsedRoll.diceGroups
-	const { groups, rolls, renderDice } = buildRollData({ parsedNotation, themeData, theme, themeColor, delay: options.delay })
-	const physics = createPhysicsContext({ Ammo, themeData, options, random })
+	const { groups, rolls, renderDice } = buildRollData({ parsedNotation, lookFor, delay: options.delay })
+	const physics = createPhysicsContext({ Ammo, themes, options, random })
 	const stateById = new Map()
 	const ensureState = die => {
 		if (!stateById.has(die.id)) {
@@ -725,7 +747,7 @@ export const simulateRollWithLoaders = async ({
 		const valueByRenderId = new Map()
 		renderDice.forEach(renderDie => {
 			const state = stateById.get(renderDie.id)
-			valueByRenderId.set(renderDie.id, resolveDieValue({ renderDie, state, themeData }))
+			valueByRenderId.set(renderDie.id, resolveDieValue({ renderDie, state, themeData: themeByName[renderDie.theme] }))
 		})
 
 		rollResults = rolls.map(roll => {
@@ -853,9 +875,7 @@ export const simulateRollWithLoaders = async ({
 					groups,
 					rolls,
 					renderDice,
-					themeData,
-					theme,
-					themeColor,
+					lookFor,
 					delay: options.delay,
 					elapsed,
 				})

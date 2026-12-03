@@ -151,6 +151,7 @@ const simulateFromRequest = request => {
 	return simulateRollWithLoaders({
 		notation: getNotation(params),
 		theme: params.get('theme') || undefined,
+		mesh: params.get('mesh') || undefined,
 		themeColor: params.get('themeColor') || undefined,
 		seed: params.get('seed') || undefined,
 		width: numberParam(params, 'width'),
