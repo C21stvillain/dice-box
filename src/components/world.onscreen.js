@@ -1,7 +1,7 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { createEngine } from './world/engine'
 import { createScene } from './world/scene'
-import { createCamera } from './world/camera'
+import { createCamera, fitCamera } from './world/camera'
 import { createLights } from './world/lights'
 import Container from './Container'
 import Dice from './Dice'
@@ -40,6 +40,8 @@ class WorldOnscreen {
 	#meshList = {}
 	#replayFrameRequest = null
 	#recording = null
+	// the table of the recording on screen, else null
+	#replayTable = null
 	noop = () => {}
 	diceBufferView = new Float32Array(8000)
 
@@ -208,6 +210,10 @@ class WorldOnscreen {
 			cancelReplayFrame(this.#replayFrameRequest)
 			this.#replayFrameRequest = null
 		}
+		if(this.#replayTable) {
+			this.#replayTable = null
+			this.#fitTable()
+		}
 		if(!Object.keys(this.#dieCache).length && !this.#sleeperCount) {
 			return
 		}
@@ -340,9 +346,23 @@ class WorldOnscreen {
 		}
 	}
 
+	#fitTable() {
+		const screenAspect = this.#canvas.width / this.#canvas.height
+		fitCamera(this.#camera, this.#replayTable, screenAspect)
+		// the shadow floor follows the canvas shape; a turned or widened view needs the whole table under it
+		this.#container.create({aspect: Math.max(screenAspect, this.#replayTable?.aspect ?? 0)})
+	}
+
 	async replay({metadata, frameData, speed = 1}) {
 		this.clear()
 		this.#engine.stopRenderLoop()
+
+		// The roll service's table is 9.5 deep, as wide as its `width`/`height` say (16:9 unless the
+		// recording kept other ones); dice stay half a unit inside each wall.
+		const { width = 1920, height = 1080 } = metadata.config || {}
+		const tableAspect = width / height
+		this.#replayTable = { aspect: tableAspect, width: 9.5 * tableAspect - 1, depth: 9.5 - 1 }
+		this.#fitTable()
 
 		const renderDice = metadata.renderDice || []
 		const frameMeta = metadata.frame || {}
@@ -643,8 +663,8 @@ class WorldOnscreen {
 		// redraw the dicebox
 		const width = this.#canvas.width = options.width
 		const height = this.#canvas.height = options.height
-		this.#container.create({aspect: width / height})
 		this.#engine.resize()
+		this.#fitTable()
 	}
 }
 
