@@ -58460,6 +58460,9 @@ var computeFinalResult = /* @__PURE__ */ __name((parsedTree, physicalResults, op
   };
 }, "computeFinalResult");
 
+// src/helpers/percentile.js
+var percentileValue = /* @__PURE__ */ __name((tens, ones) => tens + ones % 10 || 100, "percentileValue");
+
 // server/roll-simulator-core.js
 var defaultRollOptions = {
   width: 1920,
@@ -59198,7 +59201,7 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
     rollResults = rolls.map((roll) => {
       let value = valueByRenderId.get(roll.id);
       if (roll.sides === 100 && roll.data !== "single") {
-        value += valueByRenderId.get(roll.id + 1e4);
+        value = percentileValue(value, valueByRenderId.get(roll.id + 1e4));
       }
       return {
         ...roll,

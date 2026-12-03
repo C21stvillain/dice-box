@@ -1,8 +1,9 @@
 // Self-check of the roll server (the Cloudflare worker runs the same core): node scripts/verify-roll-server.js
 import assert from 'node:assert/strict'
 
-import { expectedFaces, readFaces } from './read-trace.js'
+import { expectedFaces, readFaces, restsFlat } from './read-trace.js'
 import { simulateRoll } from '../server/roll-simulator.js'
+import { percentileValue } from '../src/helpers/percentile.js'
 import { retryAfterSeconds, takeToken } from '../workers/dice-roll/rateLimit.js'
 
 const check = async (name, run) => {
@@ -65,6 +66,26 @@ await check('each die is simulated and read on its own mesh family', async () =>
 			}
 			assert.deepEqual(readFaces(trace), expectedFaces(trace), `${theme} seed ${i}`)
 		}
+	}
+})
+
+await check('a percentile roll is its tens plus its ones, and 00 with 0 is 100', async () => {
+	assert.equal(percentileValue(0, 0), 100)
+	assert.equal(percentileValue(0, 10), 100)
+	assert.equal(percentileValue(90, 10), 90)
+	assert.equal(percentileValue(0, 7), 7)
+	for (const theme of ['default', 'smooth']) {
+		let doubleZeros = 0
+		for (let i = 0; i < 400; i++) {
+			const trace = await simulateRoll({ notation: '1d100', theme, seed: `p${i}` })
+			if (!restsFlat(trace)) continue
+			const [tens, ones] = readFaces(trace)
+			const { value } = trace.metadata.rolls[0]
+			assert.equal(value, (tens + ones % 10) || 100, `${theme} seed p${i}`)
+			assert.equal(trace.metadata.finalResult.value, value)
+			if (tens === 0 && ones % 10 === 0) doubleZeros++
+		}
+		assert.ok(doubleZeros, `${theme}: no 00 and 0 among the seeds`)
 	}
 })
 

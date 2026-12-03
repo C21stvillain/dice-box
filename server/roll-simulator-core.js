@@ -3,6 +3,7 @@ import {
 	parseRollNotationInput,
 	runParserWithPhysicalRolls,
 } from '../src/parser/roll20Adapter.js'
+import { percentileValue } from '../src/helpers/percentile.js'
 
 export const defaultRollOptions = {
 	width: 1920,
@@ -807,7 +808,7 @@ export const simulateRollWithLoaders = async ({
 		rollResults = rolls.map(roll => {
 			let value = valueByRenderId.get(roll.id)
 			if (roll.sides === 100 && roll.data !== 'single') {
-				value += valueByRenderId.get(roll.id + 10000)
+				value = percentileValue(value, valueByRenderId.get(roll.id + 10000))
 			}
 			return {
 				...roll,

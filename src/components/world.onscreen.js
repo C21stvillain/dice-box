@@ -5,6 +5,7 @@ import { createCamera, fitCamera } from './world/camera'
 import { createLights } from './world/lights'
 import Container from './Container'
 import Dice from './Dice'
+import { percentileValue } from '../helpers/percentile'
 import ThemeLoader from './ThemeLoader'
 
 const requestReplayFrame = callback => {
@@ -631,14 +632,14 @@ class WorldOnscreen {
 			if(die?.d10Instance?.asleep || die?.dieParent?.asleep) {
 				const d100 = die.config.sides === 100 ? die : die.dieParent
 				const d10 = die.config.sides === 10 ? die : die.d10Instance
-				if(d100.rawValue){
+				if(d100.rawValue !== undefined){
 					// this die is being processed again for some reason, probably a physics ineration that woke it before it was immobilized
 					d100.value = d100.rawValue
 				}
 				// save the original value
 				d100.rawValue = d100.value
 
-				d100.value = d100.value + d10.value
+				d100.value = percentileValue(d100.value, d10.value)
 	
 				this.onRollResult({
 					rollId: d100.config.rollId,

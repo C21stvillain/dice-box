@@ -1,4 +1,5 @@
 import Dice from './Dice'
+import { percentileValue } from '../helpers/percentile'
 class WorldNone {
 	config
 	#canvas
@@ -118,11 +119,7 @@ class WorldNone {
 			if(die?.d10Instance?.asleep || die?.dieParent?.asleep) {
 				const d100 = die.config.sides === 100 ? die : die.dieParent
 				const d10 = die.config.sides === 10 ? die : die.d10Instance
-				if (d10.value === 0 && d100.value === 0) {
-					d100.value = 100; // 00 + 0 is 100 on a d100
-				} else {
-					d100.value = d100.value + d10.value
-				}
+				d100.value = percentileValue(d100.value, d10.value)
 	
 				this.onRollResult({
 					rollId: d100.config.rollId,

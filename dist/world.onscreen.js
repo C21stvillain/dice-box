@@ -17,8 +17,8 @@ var Be = (f, e, t, i) => ({
     return x(f, e, i);
   }
 }), de = (f, e, t) => (It(f, e, "access private method"), t);
-import { E as W, O as $, a as Xt, M as Je, S as Et, C as Ye, b as w, V as A, _ as u, c as ne, d as et, Q as we, e as Ve, T as ue, A as yt, s as St, f as S, g as mi, N as Ke, h as ee, U as _i, i as ft, j as q, L as re, k as Ne, l as B, G as zt, m as me, R as gi, n as We, o as Zt, p as vi, I as Ei, P as Si, q as $e, r as Ze, t as tt, u as ye, v as ri, w as pt, x as M, y as Ti, z as V, B as Wt, F as Se, H as qe, J as xi, K as Ut, W as si, X as Mi, Y as Bt, Z as Ai, $ as Ci, a0 as L, a1 as Tt, a2 as ni, a3 as xt, a4 as Ri, a5 as Ii, a6 as mt, a7 as je, a8 as bi, a9 as _t, aa as Te, ab as bt, ac as ht, ad as Pi, ae as Di, D as Re } from "./Dice.js";
-import { d as Li } from "./dice-box.es.js";
+import { E as W, O as $, a as Xt, M as Je, S as Et, C as Ye, b as w, V as A, _ as u, c as ne, d as et, Q as we, e as Ve, T as ue, A as yt, s as St, f as S, g as mi, N as Ke, h as ee, U as _i, i as ft, j as q, L as re, k as Ne, l as B, G as zt, m as me, R as gi, n as We, o as Zt, q as vi, I as Ei, P as Si, r as $e, t as Ze, u as tt, v as ye, w as ri, x as pt, y as M, z as Ti, B as V, F as Wt, H as Se, J as qe, K as xi, W as Ut, X as si, Y as Mi, Z as Bt, $ as Ai, a0 as Ci, a1 as L, a2 as Tt, a3 as ni, a4 as xt, a5 as Ri, a6 as Ii, a7 as mt, a8 as je, a9 as bi, aa as _t, ab as Te, ac as bt, ad as ht, ae as Pi, af as Di, D as Re, p as Li } from "./percentile.js";
+import { d as wi } from "./dice-box.es.js";
 class kt {
   /**
    * Creates a new instance
@@ -177,7 +177,7 @@ class kt {
     return e;
   }
 }
-function wi(f) {
+function Fi(f) {
   return new W(f, !0, {
     preserveDrawingBuffer: !0,
     stencil: !0
@@ -324,7 +324,7 @@ class wt extends Ae {
     return e.lensFlaresEnabled = t.isInImprovementMode, !0;
   }
 }
-class Fi extends Ae {
+class Oi extends Ae {
   /**
    * Gets a string describing the action executed by the current optimization
    * @returns description string
@@ -457,7 +457,7 @@ class Oe {
    * @returns the current SceneOptimizerOptions
    */
   addCustomOptimization(e, t, i = 0) {
-    const r = new Fi(i);
+    const r = new Oi(i);
     return r.onApply = e, r.onGetDescription = t, this.optimizations.push(r), this;
   }
   /**
@@ -629,7 +629,7 @@ class Ht {
     }), s.start(), s;
   }
 }
-function Oi(f) {
+function Ni(f) {
   const { engine: e } = f, t = new Et(e);
   t.clearColor = new Ye(0, 0, 0, 0), t.pointerMovePredicate = () => !1, t.pointerDownPredicate = () => !1, t.pointerUpPredicate = () => !1, t.clearCachedVertexData(), t.themeData = {};
   const i = Oe.LowDegradationAllowed();
@@ -840,17 +840,17 @@ u([
 u([
   mi("lockedTargetId")
 ], J.prototype, "lockedTarget", void 0);
-const Gt = 0.25, Ni = 35;
-function yi(f, e) {
+const Gt = 0.25, yi = 35;
+function Ui(f, e) {
   const t = e < 1, [i, r] = t ? [f.depth, f.width] : [f.width, f.depth], s = Math.max(r / 2, i / 2 / e);
-  return { turned: t, fov: Math.max(Gt, 2 * Math.atan(s / Ni)) };
+  return { turned: t, fov: Math.max(Gt, 2 * Math.atan(s / yi)) };
 }
 const Kt = 36.5;
-function Ui(f, e, t) {
-  const { turned: i, fov: r } = e ? yi(e, t) : { turned: !1, fov: Gt };
+function Bi(f, e, t) {
+  const { turned: i, fov: r } = e ? Ui(e, t) : { turned: !1, fov: Gt };
   f.rotation.y = f.metadata.heading + (i ? Math.PI / 2 : 0), f.fov = r;
 }
-function Bi(f) {
+function Vi(f) {
   const { scene: e } = f;
   let t;
   return t = new J("TargetCamera1", new A(0, Kt, 0), e), t.fov = Gt, t.minZ = 5, t.maxZ = Kt + 1, t.setTarget(A.Zero()), t.metadata = { heading: t.rotation.y }, t;
@@ -2641,14 +2641,14 @@ function ai(f, e, t = !1) {
   }
   return s.toDataURL("image/png");
 }
-function Vi(f, e = 0, t = 0) {
+function Xi(f, e = 0, t = 0) {
   const i = f.getInternalTexture();
   if (!i)
     return null;
   const r = f._readPixelsSync(e, t);
   return r ? ai(r, f.getSize(), i.invertY) : null;
 }
-async function Xi(f, e = 0, t = 0) {
+async function zi(f, e = 0, t = 0) {
   const i = f.getInternalTexture();
   if (!i)
     return null;
@@ -2845,7 +2845,7 @@ class g extends z {
     const i = this.name;
     g.SerializeBuffers || this.name.startsWith("data:") && (this.name = ""), this.name.startsWith("data:") && this.url === this.name && (this.url = "");
     const r = super.serialize(g._SerializeInternalTextureUniqueId);
-    return r ? ((g.SerializeBuffers || g.ForceSerializeBuffers) && (typeof this._buffer == "string" && this._buffer.substr(0, 5) === "data:" ? (r.base64String = this._buffer, r.name = r.name.replace("data:", "")) : this.url && this.url.startsWith("data:") && this._buffer instanceof Uint8Array ? r.base64String = "data:image/png;base64," + vi(this._buffer) : (g.ForceSerializeBuffers || this.url && this.url.startsWith("blob:") || this._forceSerialize) && (r.base64String = !this._engine || this._engine._features.supportSyncTextureRead ? Vi(this) : Xi(this))), r.invertY = this._invertY, r.samplingMode = this.samplingMode, r._creationFlags = this._creationFlags, r._useSRGBBuffer = this._useSRGBBuffer, g._SerializeInternalTextureUniqueId && (r.internalTextureUniqueId = (t = (e = this._texture) === null || e === void 0 ? void 0 : e.uniqueId) !== null && t !== void 0 ? t : void 0), this.name = i, r) : null;
+    return r ? ((g.SerializeBuffers || g.ForceSerializeBuffers) && (typeof this._buffer == "string" && this._buffer.substr(0, 5) === "data:" ? (r.base64String = this._buffer, r.name = r.name.replace("data:", "")) : this.url && this.url.startsWith("data:") && this._buffer instanceof Uint8Array ? r.base64String = "data:image/png;base64," + vi(this._buffer) : (g.ForceSerializeBuffers || this.url && this.url.startsWith("blob:") || this._forceSerialize) && (r.base64String = !this._engine || this._engine._features.supportSyncTextureRead ? Xi(this) : zi(this))), r.invertY = this._invertY, r.samplingMode = this.samplingMode, r._creationFlags = this._creationFlags, r._useSRGBBuffer = this._useSRGBBuffer, g._SerializeInternalTextureUniqueId && (r.internalTextureUniqueId = (t = (e = this._texture) === null || e === void 0 ? void 0 : e.uniqueId) !== null && t !== void 0 ? t : void 0), this.name = i, r) : null;
   }
   /**
    * Get the current class name of the texture useful for serialization or dynamic coding.
@@ -3060,7 +3060,7 @@ u([
 ], g.prototype, "isBlocking", null);
 Ze("BABYLON.Texture", g);
 q._TextureParser = g.Parse;
-class zi {
+class Wi {
   /**
    * Gets the depth/stencil texture (if created by a createDepthStencilTexture() call)
    */
@@ -3329,7 +3329,7 @@ class zi {
     e || ((t = this._depthStencilTexture) === null || t === void 0 || t.dispose(), this._depthStencilTexture = null, this.releaseTextures()), this._engine._releaseRenderTargetWrapper(this);
   }
 }
-class Wi extends zi {
+class ki extends Wi {
   constructor(e, t, i, r, s) {
     super(e, t, i, r), this._framebuffer = null, this._depthStencilBuffer = null, this._MSAAFramebuffer = null, this._colorTextureArray = null, this._depthStencilTextureArray = null, this._context = s;
   }
@@ -3413,7 +3413,7 @@ class Wi extends zi {
   }
 }
 ye.prototype._createHardwareRenderTargetWrapper = function(f, e, t) {
-  const i = new Wi(f, e, t, this, this._gl);
+  const i = new ki(f, e, t, this, this._gl);
   return this._renderTargetWrapperCache.push(i), i;
 };
 ye.prototype.createRenderTargetTexture = function(f, e) {
@@ -3502,7 +3502,7 @@ ye.prototype.createRenderTargetCubeTexture = function(f, e) {
   const a = r.createFramebuffer();
   return this._bindUnboundFramebuffer(a), t._depthStencilBuffer = this._setupFramebufferDepthAttachments(i.generateStencilBuffer, i.generateDepthBuffer, f, f), i.generateMipMaps && r.generateMipmap(r.TEXTURE_CUBE_MAP), this._bindTextureDirectly(r.TEXTURE_CUBE_MAP, null), this._bindUnboundFramebuffer(null), t._framebuffer = a, t._generateDepthBuffer = i.generateDepthBuffer, t._generateStencilBuffer = i.generateStencilBuffer, s.width = f, s.height = f, s.isReady = !0, s.isCube = !0, s.samples = 1, s.generateMipMaps = i.generateMipMaps, s.samplingMode = i.samplingMode, s.type = i.type, s.format = i.format, this._internalTexturesCache.push(s), t.setTextures(s), t;
 };
-const ki = "postprocessVertexShader", Hi = `attribute vec2 position;
+const Hi = "postprocessVertexShader", Gi = `attribute vec2 position;
 uniform vec2 scale;
 varying vec2 vUV;
 const vec2 madd=vec2(0.5,0.5);
@@ -3513,12 +3513,12 @@ vUV=(position*madd+madd)*scale;
 gl_Position=vec4(position,0.0,1.0);
 #define CUSTOM_VERTEX_MAIN_END
 }`;
-M.ShadersStore[ki] = Hi;
+M.ShadersStore[Hi] = Gi;
 const Ot = {
   positions: [1, 1, -1, 1, -1, -1, 1, -1],
   indices: [0, 1, 2, 0, 2, 3]
 };
-class Gi {
+class Yi {
   /**
    * Creates an effect renderer
    * @param engine the engine to use for rendering
@@ -3594,7 +3594,7 @@ class Gi {
     e && (e.dispose(), delete this._vertexBuffers[V.PositionKind]), this._indexBuffer && this.engine._releaseBuffer(this._indexBuffer), this._onContextRestoredObserver && (this.engine.onContextRestoredObservable.remove(this._onContextRestoredObserver), this._onContextRestoredObserver = null);
   }
 }
-class Yi {
+class $i {
   /**
    * The underlying effect
    */
@@ -3658,7 +3658,7 @@ class ie {
         failIfMajorPerformanceCaveat: !1
       });
       t.getCaps().parallelShaderCompile = void 0;
-      const i = new Gi(t), r = new Yi({
+      const i = new Yi(t), r = new $i({
         engine: t,
         name: qt.name,
         fragmentShader: qt.shader,
@@ -3743,10 +3743,10 @@ class ie {
     ie._DumpToolsEngine && (ie._DumpToolsEngine.wrapper.dispose(), ie._DumpToolsEngine.renderer.dispose(), ie._DumpToolsEngine.engine.dispose()), ie._DumpToolsEngine = null;
   }
 }
-const $i = () => {
+const Zi = () => {
   qe.DumpData = ie.DumpData, qe.DumpDataAsync = ie.DumpDataAsync, qe.DumpFramebuffer = ie.DumpFramebuffer;
 };
-$i();
+Zi();
 class he extends g {
   /**
    * Use this list to define the list of mesh you want to render.
@@ -4782,9 +4782,9 @@ u([
   S()
 ], X.prototype, "adaptScaleToCurrentViewport", void 0);
 Ze("BABYLON.PostProcess", X);
-const Zi = "kernelBlurVaryingDeclaration", ji = "varying vec2 sampleCoord{X};";
-M.IncludesShadersStore[Zi] = ji;
-const Qi = "packingFunctions", Ki = `vec4 pack(float depth)
+const ji = "kernelBlurVaryingDeclaration", Qi = "varying vec2 sampleCoord{X};";
+M.IncludesShadersStore[ji] = Qi;
+const Ki = "packingFunctions", qi = `vec4 pack(float depth)
 {
 const vec4 bit_shift=vec4(255.0*255.0*255.0,255.0*255.0,255.0,1.0);
 const vec4 bit_mask=vec4(0.0,1.0/255.0,1.0/255.0,1.0/255.0);
@@ -4797,8 +4797,8 @@ float unpack(vec4 color)
 const vec4 bit_shift=vec4(1.0/(255.0*255.0*255.0),1.0/(255.0*255.0),1.0/255.0,1.0);
 return dot(color,bit_shift);
 }`;
-M.IncludesShadersStore[Qi] = Ki;
-const qi = "kernelBlurFragment", Ji = `#ifdef DOF
+M.IncludesShadersStore[Ki] = qi;
+const Ji = "kernelBlurFragment", er = `#ifdef DOF
 factor=sampleCoC(sampleCoord{X}); 
 computedWeight=KERNEL_WEIGHT{X}*factor;
 sumOfWeights+=computedWeight;
@@ -4811,8 +4811,8 @@ blend+=unpack(texture2D(textureSampler,sampleCoord{X}))*computedWeight;
 blend+=texture2D(textureSampler,sampleCoord{X})*computedWeight;
 #endif
 `;
-M.IncludesShadersStore[qi] = Ji;
-const er = "kernelBlurFragment2", tr = `#ifdef DOF
+M.IncludesShadersStore[Ji] = er;
+const tr = "kernelBlurFragment2", ir = `#ifdef DOF
 factor=sampleCoC(sampleCenter+delta*KERNEL_DEP_OFFSET{X});
 computedWeight=KERNEL_DEP_WEIGHT{X}*factor;
 sumOfWeights+=computedWeight;
@@ -4825,8 +4825,8 @@ blend+=unpack(texture2D(textureSampler,sampleCenter+delta*KERNEL_DEP_OFFSET{X}))
 blend+=texture2D(textureSampler,sampleCenter+delta*KERNEL_DEP_OFFSET{X})*computedWeight;
 #endif
 `;
-M.IncludesShadersStore[er] = tr;
-const ir = "kernelBlurPixelShader", rr = `uniform sampler2D textureSampler;
+M.IncludesShadersStore[tr] = ir;
+const rr = "kernelBlurPixelShader", sr = `uniform sampler2D textureSampler;
 uniform vec2 delta;
 varying vec2 sampleCenter;
 #ifdef DOF
@@ -4869,10 +4869,10 @@ gl_FragColor=blend;
 gl_FragColor/=sumOfWeights;
 #endif
 }`;
-M.ShadersStore[ir] = rr;
-const sr = "kernelBlurVertex", nr = "sampleCoord{X}=sampleCenter+delta*KERNEL_OFFSET{X};";
-M.IncludesShadersStore[sr] = nr;
-const ar = "kernelBlurVertexShader", or = `attribute vec2 position;
+M.ShadersStore[rr] = sr;
+const nr = "kernelBlurVertex", ar = "sampleCoord{X}=sampleCenter+delta*KERNEL_OFFSET{X};";
+M.IncludesShadersStore[nr] = ar;
+const or = "kernelBlurVertexShader", lr = `attribute vec2 position;
 uniform vec2 delta;
 varying vec2 sampleCenter;
 #include<kernelBlurVaryingDeclaration>[0..varyingCount]
@@ -4885,7 +4885,7 @@ sampleCenter=(position*madd+madd);
 gl_Position=vec4(position,0.0,1.0);
 #define CUSTOM_VERTEX_MAIN_END
 }`;
-M.ShadersStore[ar] = or;
+M.ShadersStore[or] = lr;
 class De extends X {
   /**
    * Sets the length in pixels of the blur sample region
@@ -5111,7 +5111,7 @@ class $t {
     return e;
   }
 }
-const lr = "bayerDitherFunctions", hr = `float bayerDither2(vec2 _P) {
+const hr = "bayerDitherFunctions", dr = `float bayerDither2(vec2 _P) {
 return mod(2.0*_P.y+_P.x+1.0,4.0);
 }
 float bayerDither4(vec2 _P) {
@@ -5126,8 +5126,8 @@ vec2 P4=floor(0.25*mod(_P,8.0));
 return 4.0*(4.0*bayerDither2(P1)+bayerDither2(P2))+bayerDither2(P4);
 }
 `;
-M.IncludesShadersStore[lr] = hr;
-const dr = "shadowMapFragmentExtraDeclaration", fr = `#if SM_FLOAT==0
+M.IncludesShadersStore[hr] = dr;
+const fr = "shadowMapFragmentExtraDeclaration", cr = `#if SM_FLOAT==0
 #include<packingFunctions>
 #endif
 #if SM_SOFTTRANSPARENTSHADOW==1
@@ -5145,8 +5145,8 @@ uniform vec2 depthValuesSM;
 varying float zSM;
 #endif
 `;
-M.IncludesShadersStore[dr] = fr;
-const cr = "clipPlaneFragmentDeclaration", ur = `#ifdef CLIPPLANE
+M.IncludesShadersStore[fr] = cr;
+const ur = "clipPlaneFragmentDeclaration", pr = `#ifdef CLIPPLANE
 varying float fClipDistance;
 #endif
 #ifdef CLIPPLANE2
@@ -5165,8 +5165,8 @@ varying float fClipDistance5;
 varying float fClipDistance6;
 #endif
 `;
-M.IncludesShadersStore[cr] = ur;
-const pr = "clipPlaneFragment", mr = `#if defined(CLIPPLANE) || defined(CLIPPLANE2) || defined(CLIPPLANE3) || defined(CLIPPLANE4) || defined(CLIPPLANE5) || defined(CLIPPLANE6)
+M.IncludesShadersStore[ur] = pr;
+const mr = "clipPlaneFragment", _r = `#if defined(CLIPPLANE) || defined(CLIPPLANE2) || defined(CLIPPLANE3) || defined(CLIPPLANE4) || defined(CLIPPLANE5) || defined(CLIPPLANE6)
 if (false) {}
 #endif
 #ifdef CLIPPLANE
@@ -5206,8 +5206,8 @@ discard;
 }
 #endif
 `;
-M.IncludesShadersStore[pr] = mr;
-const _r = "shadowMapFragment", gr = `float depthSM=vDepthMetricSM;
+M.IncludesShadersStore[mr] = _r;
+const gr = "shadowMapFragment", vr = `float depthSM=vDepthMetricSM;
 #if defined(SM_DEPTHCLAMP) && SM_DEPTHCLAMP==1
 #if SM_USEDISTANCE==1
 depthSM=(length(vPositionWSM-lightDataSM)+depthValuesSM.x)/depthValuesSM.y+biasAndScaleSM.x;
@@ -5235,8 +5235,8 @@ gl_FragColor=vec4(depthSM,1.0,1.0,1.0);
 gl_FragColor=pack(depthSM);
 #endif
 return;`;
-M.IncludesShadersStore[_r] = gr;
-const vr = "shadowMapPixelShader", Er = `#include<shadowMapFragmentExtraDeclaration>
+M.IncludesShadersStore[gr] = vr;
+const Er = "shadowMapPixelShader", Sr = `#include<shadowMapFragmentExtraDeclaration>
 #ifdef ALPHATEXTURE
 varying vec2 vUV;
 uniform sampler2D diffuseSampler;
@@ -5262,8 +5262,8 @@ if ((bayerDither8(floor(mod(gl_FragCoord.xy,8.0))))/64.0>=softTransparentShadowS
 #endif
 #include<shadowMapFragment>
 }`;
-M.ShadersStore[vr] = Er;
-const Sr = "bonesDeclaration", Tr = `#if NUM_BONE_INFLUENCERS>0
+M.ShadersStore[Er] = Sr;
+const Tr = "bonesDeclaration", xr = `#if NUM_BONE_INFLUENCERS>0
 attribute vec4 matricesIndices;
 attribute vec4 matricesWeights;
 #if NUM_BONE_INFLUENCERS>4
@@ -5296,8 +5296,8 @@ return mat4(m0,m1,m2,m3);
 #endif
 #endif
 `;
-M.IncludesShadersStore[Sr] = Tr;
-const xr = "bakedVertexAnimationDeclaration", Mr = `#ifdef BAKED_VERTEX_ANIMATION_TEXTURE
+M.IncludesShadersStore[Tr] = xr;
+const Mr = "bakedVertexAnimationDeclaration", Ar = `#ifdef BAKED_VERTEX_ANIMATION_TEXTURE
 uniform float bakedVertexAnimationTime;
 uniform vec2 bakedVertexAnimationTextureSizeInverted;
 uniform vec4 bakedVertexAnimationSettings;
@@ -5319,8 +5319,8 @@ return mat4(m0,m1,m2,m3);
 }
 #endif
 `;
-M.IncludesShadersStore[xr] = Mr;
-const Ar = "morphTargetsVertexGlobalDeclaration", Cr = `#ifdef MORPHTARGETS
+M.IncludesShadersStore[Mr] = Ar;
+const Cr = "morphTargetsVertexGlobalDeclaration", Rr = `#ifdef MORPHTARGETS
 uniform float morphTargetInfluences[NUM_MORPH_INFLUENCERS];
 #ifdef MORPHTARGETS_TEXTURE 
 precision mediump sampler2DArray; 
@@ -5337,8 +5337,8 @@ return texture(morphTargets,textureUV).xyz;
 #endif
 #endif
 `;
-M.IncludesShadersStore[Ar] = Cr;
-const Rr = "morphTargetsVertexDeclaration", Ir = `#ifdef MORPHTARGETS
+M.IncludesShadersStore[Cr] = Rr;
+const Ir = "morphTargetsVertexDeclaration", br = `#ifdef MORPHTARGETS
 #ifndef MORPHTARGETS_TEXTURE
 attribute vec3 position{X};
 #ifdef MORPHTARGETS_NORMAL
@@ -5353,8 +5353,8 @@ attribute vec2 uv_{X};
 #endif
 #endif
 `;
-M.IncludesShadersStore[Rr] = Ir;
-const br = "helperFunctions", Pr = `const float PI=3.1415926535897932384626433832795;
+M.IncludesShadersStore[Ir] = br;
+const Pr = "helperFunctions", Dr = `const float PI=3.1415926535897932384626433832795;
 const float HALF_MIN=5.96046448e-08; 
 const float LinearEncodePowerApprox=2.2;
 const float GammaEncodePowerApprox=1.0/LinearEncodePowerApprox;
@@ -5518,8 +5518,8 @@ vec3 intersectPositionWS=vertexPos+origVec*distance;
 return intersectPositionWS-cubePos;
 }
 `;
-M.IncludesShadersStore[br] = Pr;
-const Dr = "sceneVertexDeclaration", Lr = `uniform mat4 viewProjection;
+M.IncludesShadersStore[Pr] = Dr;
+const Lr = "sceneVertexDeclaration", wr = `uniform mat4 viewProjection;
 #ifdef MULTIVIEW
 uniform mat4 viewProjectionR;
 #endif
@@ -5527,16 +5527,16 @@ uniform mat4 view;
 uniform mat4 projection;
 uniform vec4 vEyePosition;
 `;
-M.IncludesShadersStore[Dr] = Lr;
-const wr = "meshVertexDeclaration", Fr = `uniform mat4 world;
+M.IncludesShadersStore[Lr] = wr;
+const Fr = "meshVertexDeclaration", Or = `uniform mat4 world;
 uniform float visibility;
 `;
-M.IncludesShadersStore[wr] = Fr;
-const Or = "shadowMapVertexDeclaration", Nr = `#include<sceneVertexDeclaration>
+M.IncludesShadersStore[Fr] = Or;
+const Nr = "shadowMapVertexDeclaration", yr = `#include<sceneVertexDeclaration>
 #include<meshVertexDeclaration>
 `;
-M.IncludesShadersStore[Or] = Nr;
-const yr = "sceneUboDeclaration", Ur = `layout(std140,column_major) uniform;
+M.IncludesShadersStore[Nr] = yr;
+const Ur = "sceneUboDeclaration", Br = `layout(std140,column_major) uniform;
 uniform Scene {
 mat4 viewProjection;
 #ifdef MULTIVIEW
@@ -5547,8 +5547,8 @@ mat4 projection;
 vec4 vEyePosition;
 };
 `;
-M.IncludesShadersStore[yr] = Ur;
-const Br = "meshUboDeclaration", Vr = `#ifdef WEBGL2
+M.IncludesShadersStore[Ur] = Br;
+const Vr = "meshUboDeclaration", Xr = `#ifdef WEBGL2
 uniform mat4 world;
 uniform float visibility;
 #else
@@ -5561,13 +5561,13 @@ float visibility;
 #endif
 #define WORLD_UBO
 `;
-M.IncludesShadersStore[Br] = Vr;
-const Xr = "shadowMapUboDeclaration", zr = `layout(std140,column_major) uniform;
+M.IncludesShadersStore[Vr] = Xr;
+const zr = "shadowMapUboDeclaration", Wr = `layout(std140,column_major) uniform;
 #include<sceneUboDeclaration>
 #include<meshUboDeclaration>
 `;
-M.IncludesShadersStore[Xr] = zr;
-const Wr = "shadowMapVertexExtraDeclaration", kr = `#if SM_NORMALBIAS==1
+M.IncludesShadersStore[zr] = Wr;
+const kr = "shadowMapVertexExtraDeclaration", Hr = `#if SM_NORMALBIAS==1
 uniform vec3 lightDataSM;
 #endif
 uniform vec3 biasAndScaleSM;
@@ -5580,8 +5580,8 @@ varying vec3 vPositionWSM;
 varying float zSM;
 #endif
 `;
-M.IncludesShadersStore[Wr] = kr;
-const Hr = "clipPlaneVertexDeclaration", Gr = `#ifdef CLIPPLANE
+M.IncludesShadersStore[kr] = Hr;
+const Gr = "clipPlaneVertexDeclaration", Yr = `#ifdef CLIPPLANE
 uniform vec4 vClipPlane;
 varying float fClipDistance;
 #endif
@@ -5606,15 +5606,15 @@ uniform vec4 vClipPlane6;
 varying float fClipDistance6;
 #endif
 `;
-M.IncludesShadersStore[Hr] = Gr;
-const Yr = "morphTargetsVertexGlobal", $r = `#ifdef MORPHTARGETS
+M.IncludesShadersStore[Gr] = Yr;
+const $r = "morphTargetsVertexGlobal", Zr = `#ifdef MORPHTARGETS
 #ifdef MORPHTARGETS_TEXTURE
 float vertexID;
 #endif
 #endif
 `;
-M.IncludesShadersStore[Yr] = $r;
-const Zr = "morphTargetsVertex", jr = `#ifdef MORPHTARGETS
+M.IncludesShadersStore[$r] = Zr;
+const jr = "morphTargetsVertex", Qr = `#ifdef MORPHTARGETS
 #ifdef MORPHTARGETS_TEXTURE 
 vertexID=float(gl_VertexID)*morphTargetTextureInfo.x;
 positionUpdated+=(readVector3FromRawSampler({X},vertexID)-position)*morphTargetInfluences[{X}];
@@ -5644,8 +5644,8 @@ uvUpdated+=(uv_{X}-uv)*morphTargetInfluences[{X}];
 #endif
 #endif
 `;
-M.IncludesShadersStore[Zr] = jr;
-const Qr = "instancesVertex", Kr = `#ifdef INSTANCES
+M.IncludesShadersStore[jr] = Qr;
+const Kr = "instancesVertex", qr = `#ifdef INSTANCES
 mat4 finalWorld=mat4(world0,world1,world2,world3);
 #if defined(PREPASS_VELOCITY) || defined(VELOCITY)
 mat4 finalPreviousWorld=mat4(previousWorld0,previousWorld1,previousWorld2,previousWorld3);
@@ -5663,8 +5663,8 @@ mat4 finalPreviousWorld=previousWorld;
 #endif
 #endif
 `;
-M.IncludesShadersStore[Qr] = Kr;
-const qr = "bonesVertex", Jr = `#ifndef BAKED_VERTEX_ANIMATION_TEXTURE
+M.IncludesShadersStore[Kr] = qr;
+const Jr = "bonesVertex", es = `#ifndef BAKED_VERTEX_ANIMATION_TEXTURE
 #if NUM_BONE_INFLUENCERS>0
 mat4 influence;
 #ifdef BONETEXTURE
@@ -5718,8 +5718,8 @@ finalWorld=finalWorld*influence;
 #endif
 #endif
 `;
-M.IncludesShadersStore[qr] = Jr;
-const es = "bakedVertexAnimation", ts = `#ifdef BAKED_VERTEX_ANIMATION_TEXTURE
+M.IncludesShadersStore[Jr] = es;
+const ts = "bakedVertexAnimation", is = `#ifdef BAKED_VERTEX_ANIMATION_TEXTURE
 {
 #ifdef INSTANCES
 #define BVASNAME bakedVertexAnimationSettingsInstanced
@@ -5765,8 +5765,8 @@ finalWorld=finalWorld*VATInfluence;
 }
 #endif
 `;
-M.IncludesShadersStore[es] = ts;
-const is = "shadowMapVertexNormalBias", rs = `#if SM_NORMALBIAS==1
+M.IncludesShadersStore[ts] = is;
+const rs = "shadowMapVertexNormalBias", ss = `#if SM_NORMALBIAS==1
 #if SM_DIRECTIONINLIGHTDATA==1
 vec3 worldLightDirSM=normalize(-lightDataSM.xyz);
 #else
@@ -5779,8 +5779,8 @@ float normalBiasSM=biasAndScaleSM.y*sinNLSM;
 worldPos.xyz-=vNormalW*normalBiasSM;
 #endif
 `;
-M.IncludesShadersStore[is] = rs;
-const ss = "shadowMapVertexMetric", ns = `#if SM_USEDISTANCE==1
+M.IncludesShadersStore[rs] = ss;
+const ns = "shadowMapVertexMetric", as = `#if SM_USEDISTANCE==1
 vPositionWSM=worldPos.xyz;
 #endif
 #if SM_DEPTHTEXTURE==1
@@ -5806,8 +5806,8 @@ vDepthMetricSM=(gl_Position.z+depthValuesSM.x)/depthValuesSM.y+biasAndScaleSM.x;
 #endif
 #endif
 `;
-M.IncludesShadersStore[ss] = ns;
-const as = "clipPlaneVertex", os = `#ifdef CLIPPLANE
+M.IncludesShadersStore[ns] = as;
+const os = "clipPlaneVertex", ls = `#ifdef CLIPPLANE
 fClipDistance=dot(worldPos,vClipPlane);
 #endif
 #ifdef CLIPPLANE2
@@ -5826,8 +5826,8 @@ fClipDistance5=dot(worldPos,vClipPlane5);
 fClipDistance6=dot(worldPos,vClipPlane6);
 #endif
 `;
-M.IncludesShadersStore[as] = os;
-const ls = "shadowMapVertexShader", hs = `attribute vec3 position;
+M.IncludesShadersStore[os] = ls;
+const hs = "shadowMapVertexShader", ds = `attribute vec3 position;
 #ifdef NORMAL
 attribute vec3 normal;
 #endif
@@ -5896,8 +5896,8 @@ vUV=vec2(diffuseMatrix*vec4(uv2,1.0,0.0));
 #endif
 #include<clipPlaneVertex>
 }`;
-M.ShadersStore[ls] = hs;
-const ds = "depthBoxBlurPixelShader", fs = `varying vec2 vUV;
+M.ShadersStore[hs] = ds;
+const fs = "depthBoxBlurPixelShader", cs = `varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform vec2 screenSize;
 #define CUSTOM_FRAGMENT_DEFINITIONS
@@ -5909,12 +5909,12 @@ for (int y=-OFFSET; y<=OFFSET; y++)
 colorDepth+=texture2D(textureSampler,vUV+vec2(x,y)/screenSize);
 gl_FragColor=(colorDepth/float((OFFSET*2+1)*(OFFSET*2+1)));
 }`;
-M.ShadersStore[ds] = fs;
-const cs = "shadowMapFragmentSoftTransparentShadow", us = `#if SM_SOFTTRANSPARENTSHADOW==1
+M.ShadersStore[fs] = cs;
+const us = "shadowMapFragmentSoftTransparentShadow", ps = `#if SM_SOFTTRANSPARENTSHADOW==1
 if ((bayerDither8(floor(mod(gl_FragCoord.xy,8.0))))/64.0>=softTransparentShadowSM*alpha) discard;
 #endif
 `;
-M.IncludesShadersStore[cs] = us;
+M.IncludesShadersStore[us] = ps;
 class C {
   /**
    * Gets the bias: offset applied on the depth preventing acnea (in light direction).
@@ -6699,7 +6699,7 @@ C.DEFAULT_ALPHA_CUTOFF = 0.5;
 C._SceneComponentInitialization = (f) => {
   throw $e("ShadowGeneratorSceneComponent");
 };
-const ps = "depthPixelShader", ms = `#ifdef ALPHATEST
+const ms = "depthPixelShader", _s = `#ifdef ALPHATEST
 varying vec2 vUV;
 uniform sampler2D diffuseSampler;
 #endif
@@ -6741,8 +6741,8 @@ gl_FragColor=vec4(vDepthMetric,0.0,0.0,1.0);
 #endif
 #endif
 }`;
-M.ShadersStore[ps] = ms;
-const _s = "instancesDeclaration", gs = `#ifdef INSTANCES
+M.ShadersStore[ms] = _s;
+const gs = "instancesDeclaration", vs = `#ifdef INSTANCES
 attribute vec4 world0;
 attribute vec4 world1;
 attribute vec4 world2;
@@ -6771,8 +6771,8 @@ uniform mat4 previousWorld;
 #endif
 #endif
 `;
-M.IncludesShadersStore[_s] = gs;
-const vs = "depthVertexShader", Es = `attribute vec3 position;
+M.IncludesShadersStore[gs] = vs;
+const Es = "depthVertexShader", Ss = `attribute vec3 position;
 #include<bonesDeclaration>
 #include<bakedVertexAnimationDeclaration>
 #include<morphTargetsVertexGlobalDeclaration>
@@ -6830,7 +6830,7 @@ vUV=vec2(diffuseMatrix*vec4(uv2,1.0,0.0));
 #endif
 }
 `;
-M.ShadersStore[vs] = Es;
+M.ShadersStore[Es] = Ss;
 class At {
   /**
    * Sets a specific material to be used to render a mesh/a list of meshes by the depth renderer
@@ -7003,7 +7003,7 @@ class At {
 At._SceneComponentInitialization = (f) => {
   throw $e("DepthRendererSceneComponent");
 };
-const Ss = "minmaxReduxPixelShader", Ts = `varying vec2 vUV;
+const Ts = "minmaxReduxPixelShader", xs = `varying vec2 vUV;
 uniform sampler2D textureSampler;
 #if defined(INITIAL)
 uniform sampler2D sourceTexture;
@@ -7059,8 +7059,8 @@ discard;
 }
 #endif
 `;
-M.ShadersStore[Ss] = Ts;
-class xs {
+M.ShadersStore[Ts] = xs;
+class Ms {
   /**
    * Creates a min/max reducer
    * @param camera The camera to use for the post processes
@@ -7209,7 +7209,7 @@ class xs {
     this._postProcessManager && e && this._postProcessManager.dispose(), this._sourceTexture = null;
   }
 }
-class Ms extends xs {
+class As extends Ms {
   /**
    * Gets the depth renderer used for the computation.
    * Note that the result is null if you provide your own renderer when calling setDepthRenderer.
@@ -7265,7 +7265,7 @@ class Ms extends xs {
     }
   }
 }
-const Jt = A.Up(), As = A.Zero(), G = new A(), Xe = new A(), ct = new w();
+const Jt = A.Up(), Cs = A.Zero(), G = new A(), Xe = new A(), ct = new w();
 class K extends C {
   _validateFilter(e) {
     return e === C.FILTER_NONE || e === C.FILTER_PCF || e === C.FILTER_PCSS ? e : (console.error('Unsupported filter "' + e + '"!'), C.FILTER_NONE);
@@ -7484,7 +7484,7 @@ class K extends C {
         this._depthReducer && this._depthReducer.deactivate(), this.setMinMaxDistance(0, 1);
         return;
       }
-      this._depthReducer || (this._depthReducer = new Ms(t), this._depthReducer.onAfterReductionPerformed.add((i) => {
+      this._depthReducer || (this._depthReducer = new As(t), this._depthReducer.onAfterReductionPerformed.add((i) => {
         let r = i.min, s = i.max;
         r >= s && (r = 0, s = 1), (r != this._minDistance || s != this._maxDistance) && this.setMinMaxDistance(r, s);
       }), this._depthReducer.setDepthRenderer(this._depthRenderer)), this._depthReducer.activate();
@@ -7533,7 +7533,7 @@ class K extends C {
       this._computeFrustumInWorldSpace(r), this._computeCascadeFrustum(r), this._cascadeMaxExtents[r].subtractToRef(this._cascadeMinExtents[r], G), this._frustumCenter[r].addToRef(this._lightDirection.scale(this._cascadeMinExtents[r].z), this._shadowCameraPos[r]), w.LookAtLHToRef(this._shadowCameraPos[r], this._frustumCenter[r], Jt, this._viewMatrices[r]);
       let s = 0, n = G.z;
       const a = this._shadowCastersBoundingInfo;
-      a.update(this._viewMatrices[r]), n = Math.min(n, a.boundingBox.maximumWorld.z), !this._depthClamp || this.filter === C.FILTER_PCSS ? s = Math.min(s, a.boundingBox.minimumWorld.z) : s = Math.max(s, a.boundingBox.minimumWorld.z), w.OrthoOffCenterLHToRef(this._cascadeMinExtents[r].x, this._cascadeMaxExtents[r].x, this._cascadeMinExtents[r].y, this._cascadeMaxExtents[r].y, i ? n : s, i ? s : n, this._projectionMatrices[r], e.getEngine().isNDCHalfZRange), this._cascadeMinExtents[r].z = s, this._cascadeMaxExtents[r].z = n, this._viewMatrices[r].multiplyToRef(this._projectionMatrices[r], this._transformMatrices[r]), A.TransformCoordinatesToRef(As, this._transformMatrices[r], G), G.scaleInPlace(this._mapSize / 2), Xe.copyFromFloats(Math.round(G.x), Math.round(G.y), Math.round(G.z)), Xe.subtractInPlace(G).scaleInPlace(2 / this._mapSize), w.TranslationToRef(Xe.x, Xe.y, 0, ct), this._projectionMatrices[r].multiplyToRef(ct, this._projectionMatrices[r]), this._viewMatrices[r].multiplyToRef(this._projectionMatrices[r], this._transformMatrices[r]), this._transformMatrices[r].copyToArray(this._transformMatricesAsArray, r * 16);
+      a.update(this._viewMatrices[r]), n = Math.min(n, a.boundingBox.maximumWorld.z), !this._depthClamp || this.filter === C.FILTER_PCSS ? s = Math.min(s, a.boundingBox.minimumWorld.z) : s = Math.max(s, a.boundingBox.minimumWorld.z), w.OrthoOffCenterLHToRef(this._cascadeMinExtents[r].x, this._cascadeMaxExtents[r].x, this._cascadeMinExtents[r].y, this._cascadeMaxExtents[r].y, i ? n : s, i ? s : n, this._projectionMatrices[r], e.getEngine().isNDCHalfZRange), this._cascadeMinExtents[r].z = s, this._cascadeMaxExtents[r].z = n, this._viewMatrices[r].multiplyToRef(this._projectionMatrices[r], this._transformMatrices[r]), A.TransformCoordinatesToRef(Cs, this._transformMatrices[r], G), G.scaleInPlace(this._mapSize / 2), Xe.copyFromFloats(Math.round(G.x), Math.round(G.y), Math.round(G.z)), Xe.subtractInPlace(G).scaleInPlace(2 / this._mapSize), w.TranslationToRef(Xe.x, Xe.y, 0, ct), this._projectionMatrices[r].multiplyToRef(ct, this._projectionMatrices[r]), this._viewMatrices[r].multiplyToRef(this._projectionMatrices[r], this._transformMatrices[r]), this._transformMatrices[r].copyToArray(this._transformMatricesAsArray, r * 16);
     }
   }
   // Get the 8 points of the view frustum in world space
@@ -7750,7 +7750,7 @@ Ii.AddParser(mt.NAME_SHADOWGENERATOR, (f, e) => {
       r.className === K.CLASSNAME ? K.Parse(r, e) : C.Parse(r, e);
     }
 });
-class Cs {
+class Rs {
   /**
    * Creates a new instance of the component for the given scene
    * @param scene Defines the scene to register the component in
@@ -7826,12 +7826,12 @@ class Cs {
 }
 C._SceneComponentInitialization = (f) => {
   let e = f._getComponent(mt.NAME_SHADOWGENERATOR);
-  e || (e = new Cs(f), f._addComponent(e));
+  e || (e = new Rs(f), f._addComponent(e));
 };
-const Rs = {
+const Is = {
   enableShadows: !0
 };
-function ei(f = Rs) {
+function ei(f = Is) {
   const { enableShadows: e, shadowTransparency: t, intensity: i, scene: r } = f, s = new ve("DirectionalLight", new A(-0.3, -1, 0.4), r);
   s.position = new A(-50, 65, -50), s.intensity = 0.65 * i;
   const n = new Mt("HemisphericLight", new A(1, 1, 0), r);
@@ -8388,12 +8388,12 @@ F._ThicknessTextureEnabled = !0;
 F._RefractionIntensityTextureEnabled = !0;
 F._TranslucencyIntensityTextureEnabled = !0;
 F._IridescenceTextureEnabled = !0;
-const Is = "decalFragmentDeclaration", bs = `#ifdef DECAL
+const bs = "decalFragmentDeclaration", Ps = `#ifdef DECAL
 uniform vec4 vDecalInfos;
 #endif
 `;
-M.IncludesShadersStore[Is] = bs;
-const Ps = "defaultFragmentDeclaration", Ds = `uniform vec4 vEyePosition;
+M.IncludesShadersStore[bs] = Ps;
+const Ds = "defaultFragmentDeclaration", Ls = `uniform vec4 vEyePosition;
 uniform vec4 vDiffuseColor;
 #ifdef SPECULARTERM
 uniform vec4 vSpecularColor;
@@ -8476,8 +8476,8 @@ uniform vec4 vDetailInfos;
 #include<decalFragmentDeclaration>
 #define ADDITIONAL_FRAGMENT_DECLARATION
 `;
-M.IncludesShadersStore[Ps] = Ds;
-const Ls = "defaultUboDeclaration", ws = `layout(std140,column_major) uniform;
+M.IncludesShadersStore[Ds] = Ls;
+const ws = "defaultUboDeclaration", Fs = `layout(std140,column_major) uniform;
 uniform Material
 {
 vec4 diffuseLeftColor;
@@ -8523,8 +8523,8 @@ vec3 vAmbientColor;
 #include<sceneUboDeclaration>
 #include<meshUboDeclaration>
 `;
-M.IncludesShadersStore[Ls] = ws;
-const Fs = "prePassDeclaration", Os = `#ifdef PREPASS
+M.IncludesShadersStore[ws] = Fs;
+const Os = "prePassDeclaration", Ns = `#ifdef PREPASS
 #extension GL_EXT_draw_buffers : require
 layout(location=0) out highp vec4 glFragData[{X}];highp vec4 gl_FragColor;
 #ifdef PREPASS_DEPTH
@@ -8535,8 +8535,8 @@ varying highp vec4 vCurrentPosition;varying highp vec4 vPreviousPosition;
 #endif
 #endif
 `;
-M.IncludesShadersStore[Fs] = Os;
-const Ns = "oitDeclaration", ys = `#ifdef ORDER_INDEPENDENT_TRANSPARENCY
+M.IncludesShadersStore[Os] = Ns;
+const ys = "oitDeclaration", Us = `#ifdef ORDER_INDEPENDENT_TRANSPARENCY
 #extension GL_EXT_draw_buffers : require
 layout(location=0) out vec2 depth; 
 layout(location=1) out vec4 frontColor;
@@ -8547,13 +8547,13 @@ uniform sampler2D oitDepthSampler;
 uniform sampler2D oitFrontColorSampler;
 #endif
 `;
-M.IncludesShadersStore[Ns] = ys;
-const Us = "mainUVVaryingDeclaration", Bs = `#ifdef MAINUV{X}
+M.IncludesShadersStore[ys] = Us;
+const Bs = "mainUVVaryingDeclaration", Vs = `#ifdef MAINUV{X}
 varying vec2 vMainUV{X};
 #endif
 `;
-M.IncludesShadersStore[Us] = Bs;
-const Vs = "lightFragmentDeclaration", Xs = `#ifdef LIGHT{X}
+M.IncludesShadersStore[Bs] = Vs;
+const Xs = "lightFragmentDeclaration", zs = `#ifdef LIGHT{X}
 uniform vec4 vLightData{X};
 uniform vec4 vLightDiffuse{X};
 #ifdef SPECULARTERM
@@ -8633,8 +8633,8 @@ uniform sampler2D projectionLightSampler{X};
 #endif
 #endif
 `;
-M.IncludesShadersStore[Vs] = Xs;
-const zs = "lightUboDeclaration", Ws = `#ifdef LIGHT{X}
+M.IncludesShadersStore[Xs] = zs;
+const Ws = "lightUboDeclaration", ks = `#ifdef LIGHT{X}
 uniform Light{X}
 {
 vec4 vLightData;
@@ -8713,8 +8713,8 @@ uniform mat4 lightMatrix{X};
 #endif
 #endif
 `;
-M.IncludesShadersStore[zs] = Ws;
-const ks = "lightsFragmentFunctions", Hs = `struct lightingInfo
+M.IncludesShadersStore[Ws] = ks;
+const Hs = "lightsFragmentFunctions", Gs = `struct lightingInfo
 {
 vec3 diffuse;
 #ifdef SPECULARTERM
@@ -8805,8 +8805,8 @@ strq/=strq.w;
 vec3 textureColor=texture2D(projectionLightSampler,strq.xy).rgb;
 return textureColor;
 }`;
-M.IncludesShadersStore[ks] = Hs;
-const Gs = "shadowsFragmentFunctions", Ys = `#ifdef SHADOWS
+M.IncludesShadersStore[Hs] = Gs;
+const Ys = "shadowsFragmentFunctions", $s = `#ifdef SHADOWS
 #if defined(WEBGL2) || defined(WEBGPU) || defined(NATIVE)
 #define TEXTUREFUNC(s,c,l) texture2DLodEXT(s,c,l)
 #else
@@ -9418,8 +9418,8 @@ return computeShadowWithCSMPCSS(layer,vPositionFromLight,depthMetric,depthSample
 #endif
 #endif
 `;
-M.IncludesShadersStore[Gs] = Ys;
-const $s = "samplerFragmentDeclaration", Zs = `#ifdef _DEFINENAME_
+M.IncludesShadersStore[Ys] = $s;
+const Zs = "samplerFragmentDeclaration", js = `#ifdef _DEFINENAME_
 #if _DEFINENAME_DIRECTUV==1
 #define v_VARYINGNAME_UV vMainUV1
 #elif _DEFINENAME_DIRECTUV==2
@@ -9438,8 +9438,8 @@ varying vec2 v_VARYINGNAME_UV;
 uniform sampler2D _SAMPLERNAME_Sampler;
 #endif
 `;
-M.IncludesShadersStore[$s] = Zs;
-const js = "fresnelFunction", Qs = `#ifdef FRESNEL
+M.IncludesShadersStore[Zs] = js;
+const Qs = "fresnelFunction", Ks = `#ifdef FRESNEL
 float computeFresnelTerm(vec3 viewDirection,vec3 worldNormal,float bias,float power)
 {
 float fresnelTerm=pow(bias+abs(dot(viewDirection,worldNormal)),power);
@@ -9447,8 +9447,8 @@ return clamp(fresnelTerm,0.,1.);
 }
 #endif
 `;
-M.IncludesShadersStore[js] = Qs;
-const Ks = "reflectionFunction", qs = `vec3 computeFixedEquirectangularCoords(vec4 worldPos,vec3 worldNormal,vec3 direction)
+M.IncludesShadersStore[Qs] = Ks;
+const qs = "reflectionFunction", Js = `vec3 computeFixedEquirectangularCoords(vec4 worldPos,vec3 worldNormal,vec3 direction)
 {
 float lon=atan(direction.z,direction.x);
 float lat=acos(direction.y);
@@ -9562,8 +9562,8 @@ return vec3(0,0,0);
 }
 #endif
 `;
-M.IncludesShadersStore[Ks] = qs;
-const Js = "imageProcessingDeclaration", en = `#ifdef EXPOSURE
+M.IncludesShadersStore[qs] = Js;
+const en = "imageProcessingDeclaration", tn = `#ifdef EXPOSURE
 uniform float exposureLinear;
 #endif
 #ifdef CONTRAST
@@ -9593,8 +9593,8 @@ uniform vec4 colorTransformSettings;
 uniform float ditherIntensity;
 #endif
 `;
-M.IncludesShadersStore[Js] = en;
-const tn = "imageProcessingFunctions", rn = `#if defined(COLORGRADING) && !defined(COLORGRADING3D)
+M.IncludesShadersStore[en] = tn;
+const rn = "imageProcessingFunctions", sn = `#if defined(COLORGRADING) && !defined(COLORGRADING3D)
 /** 
 * Polyfill for SAMPLE_TEXTURE_3D,which is unsupported in WebGL.
 * sampler3dSetting.x=textureOffset (0.5/textureSize).
@@ -9721,8 +9721,8 @@ result.rgb=saturate(result.rgb+vec3(dither));
 #define CUSTOM_IMAGEPROCESSINGFUNCTIONS_UPDATERESULT_ATEND
 return result;
 }`;
-M.IncludesShadersStore[tn] = rn;
-const sn = "bumpFragmentMainFunctions", nn = `#if defined(BUMP) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC) || defined(DETAIL)
+M.IncludesShadersStore[rn] = sn;
+const nn = "bumpFragmentMainFunctions", an = `#if defined(BUMP) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC) || defined(DETAIL)
 #if defined(TANGENT) && defined(NORMAL) 
 varying mat3 vTBN;
 #endif
@@ -9813,8 +9813,8 @@ return mat3(tangent*invmax,bitangent*invmax,normal);
 }
 #endif
 `;
-M.IncludesShadersStore[sn] = nn;
-const an = "bumpFragmentFunctions", on = `#if defined(BUMP)
+M.IncludesShadersStore[nn] = an;
+const on = "bumpFragmentFunctions", ln = `#if defined(BUMP)
 #include<samplerFragmentDeclaration>(_DEFINENAME_,BUMP,_VARYINGNAME_,Bump,_SAMPLERNAME_,bump)
 #endif
 #if defined(DETAIL)
@@ -9869,14 +9869,14 @@ return -texCoordOffset;
 }
 #endif
 `;
-M.IncludesShadersStore[an] = on;
-const ln = "logDepthDeclaration", hn = `#ifdef LOGARITHMICDEPTH
+M.IncludesShadersStore[on] = ln;
+const hn = "logDepthDeclaration", dn = `#ifdef LOGARITHMICDEPTH
 uniform float logarithmicDepthConstant;
 varying float vFragmentDepth;
 #endif
 `;
-M.IncludesShadersStore[ln] = hn;
-const dn = "fogFragmentDeclaration", fn = `#ifdef FOG
+M.IncludesShadersStore[hn] = dn;
+const fn = "fogFragmentDeclaration", cn = `#ifdef FOG
 #define FOGMODE_NONE 0.
 #define FOGMODE_EXP 1.
 #define FOGMODE_EXP2 2.
@@ -9908,8 +9908,8 @@ return clamp(fogCoeff,0.0,1.0);
 }
 #endif
 `;
-M.IncludesShadersStore[dn] = fn;
-const cn = "bumpFragment", un = `vec2 uvOffset=vec2(0.0,0.0);
+M.IncludesShadersStore[fn] = cn;
+const un = "bumpFragment", pn = `vec2 uvOffset=vec2(0.0,0.0);
 #if defined(BUMP) || defined(PARALLAX) || defined(DETAIL)
 #ifdef NORMALXYSCALE
 float normalScale=1.0;
@@ -9974,8 +9974,8 @@ detailNormal.xy*=vDetailInfos.z;
 normalW=perturbNormalBase(TBN,detailNormal,vDetailInfos.z);
 #endif
 `;
-M.IncludesShadersStore[cn] = un;
-const pn = "decalFragment", mn = `#ifdef DECAL
+M.IncludesShadersStore[un] = pn;
+const mn = "decalFragment", _n = `#ifdef DECAL
 #ifdef GAMMADECAL
 decalColor.rgb=toLinearSpace(decalColor.rgb);
 #endif
@@ -9985,14 +9985,14 @@ decalColor.a*=decalColor.a;
 surfaceAlbedo.rgb=mix(surfaceAlbedo.rgb,decalColor.rgb,decalColor.a);
 #endif
 `;
-M.IncludesShadersStore[pn] = mn;
-const _n = "depthPrePass", gn = `#ifdef DEPTHPREPASS
+M.IncludesShadersStore[mn] = _n;
+const gn = "depthPrePass", vn = `#ifdef DEPTHPREPASS
 gl_FragColor=vec4(0.,0.,0.,1.0);
 return;
 #endif
 `;
-M.IncludesShadersStore[_n] = gn;
-const vn = "lightFragment", En = `#ifdef LIGHT{X}
+M.IncludesShadersStore[gn] = vn;
+const En = "lightFragment", Sn = `#ifdef LIGHT{X}
 #if defined(SHADOWONLY) || defined(LIGHTMAP) && defined(LIGHTMAPEXCLUDED{X}) && defined(LIGHTMAPNOSPECULAR{X})
 #else
 #ifdef PBR
@@ -10268,13 +10268,13 @@ sheenBase+=info.sheen.rgb*shadow;
 #endif
 #endif
 `;
-M.IncludesShadersStore[vn] = En;
-const Sn = "logDepthFragment", Tn = `#ifdef LOGARITHMICDEPTH
+M.IncludesShadersStore[En] = Sn;
+const Tn = "logDepthFragment", xn = `#ifdef LOGARITHMICDEPTH
 gl_FragDepthEXT=log2(vFragmentDepth)*logarithmicDepthConstant*0.5;
 #endif
 `;
-M.IncludesShadersStore[Sn] = Tn;
-const xn = "fogFragment", Mn = `#ifdef FOG
+M.IncludesShadersStore[Tn] = xn;
+const Mn = "fogFragment", An = `#ifdef FOG
 float fog=CalcFogFactor();
 #ifdef PBR
 fog=toLinearSpace(fog);
@@ -10282,8 +10282,8 @@ fog=toLinearSpace(fog);
 color.rgb=mix(vFogColor,color.rgb,fog);
 #endif
 `;
-M.IncludesShadersStore[xn] = Mn;
-const An = "oitFragment", Cn = `#ifdef ORDER_INDEPENDENT_TRANSPARENCY
+M.IncludesShadersStore[Mn] = An;
+const Cn = "oitFragment", Rn = `#ifdef ORDER_INDEPENDENT_TRANSPARENCY
 float fragDepth=gl_FragCoord.z; 
 #ifdef ORDER_INDEPENDENT_TRANSPARENCY_16BITS
 uint halfFloat=packHalf2x16(vec2(fragDepth));
@@ -10321,8 +10321,8 @@ return;
 }
 #endif
 `;
-M.IncludesShadersStore[An] = Cn;
-const Rn = "defaultPixelShader", In = `#include<__decl__defaultFragment>
+M.IncludesShadersStore[Cn] = Rn;
+const In = "defaultPixelShader", bn = `#include<__decl__defaultFragment>
 #if defined(BUMP) || !defined(NORMAL)
 #extension GL_OES_standard_derivatives : enable
 #endif
@@ -10675,14 +10675,14 @@ backColor+=color;
 #define CUSTOM_FRAGMENT_MAIN_END
 }
 `;
-M.ShadersStore[Rn] = In;
-const bn = "decalVertexDeclaration", Pn = `#ifdef DECAL
+M.ShadersStore[In] = bn;
+const Pn = "decalVertexDeclaration", Dn = `#ifdef DECAL
 uniform vec4 vDecalInfos;
 uniform mat4 decalMatrix;
 #endif
 `;
-M.IncludesShadersStore[bn] = Pn;
-const Dn = "defaultVertexDeclaration", Ln = `uniform mat4 viewProjection;
+M.IncludesShadersStore[Pn] = Dn;
+const Ln = "defaultVertexDeclaration", wn = `uniform mat4 viewProjection;
 uniform mat4 view;
 #ifdef DIFFUSE
 uniform mat4 diffuseMatrix;
@@ -10725,13 +10725,13 @@ uniform mat4 detailMatrix;
 #include<decalVertexDeclaration>
 #define ADDITIONAL_VERTEX_DECLARATION
 `;
-M.IncludesShadersStore[Dn] = Ln;
-const wn = "uvAttributeDeclaration", Fn = `#ifdef UV{X}
+M.IncludesShadersStore[Ln] = wn;
+const Fn = "uvAttributeDeclaration", On = `#ifdef UV{X}
 attribute vec2 uv{X};
 #endif
 `;
-M.IncludesShadersStore[wn] = Fn;
-const On = "prePassVertexDeclaration", Nn = `#ifdef PREPASS
+M.IncludesShadersStore[Fn] = On;
+const Nn = "prePassVertexDeclaration", yn = `#ifdef PREPASS
 #ifdef PREPASS_DEPTH
 varying vec3 vViewPos;
 #endif
@@ -10742,25 +10742,25 @@ varying vec4 vPreviousPosition;
 #endif
 #endif
 `;
-M.IncludesShadersStore[On] = Nn;
-const yn = "samplerVertexDeclaration", Un = `#if defined(_DEFINENAME_) && _DEFINENAME_DIRECTUV==0
+M.IncludesShadersStore[Nn] = yn;
+const Un = "samplerVertexDeclaration", Bn = `#if defined(_DEFINENAME_) && _DEFINENAME_DIRECTUV==0
 varying vec2 v_VARYINGNAME_UV;
 #endif
 `;
-M.IncludesShadersStore[yn] = Un;
-const Bn = "bumpVertexDeclaration", Vn = `#if defined(BUMP) || defined(PARALLAX) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC)
+M.IncludesShadersStore[Un] = Bn;
+const Vn = "bumpVertexDeclaration", Xn = `#if defined(BUMP) || defined(PARALLAX) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC)
 #if defined(TANGENT) && defined(NORMAL) 
 varying mat3 vTBN;
 #endif
 #endif
 `;
-M.IncludesShadersStore[Bn] = Vn;
-const Xn = "fogVertexDeclaration", zn = `#ifdef FOG
+M.IncludesShadersStore[Vn] = Xn;
+const zn = "fogVertexDeclaration", Wn = `#ifdef FOG
 varying vec3 vFogDistance;
 #endif
 `;
-M.IncludesShadersStore[Xn] = zn;
-const Wn = "lightVxFragmentDeclaration", kn = `#ifdef LIGHT{X}
+M.IncludesShadersStore[zn] = Wn;
+const kn = "lightVxFragmentDeclaration", Hn = `#ifdef LIGHT{X}
 uniform vec4 vLightData{X};
 uniform vec4 vLightDiffuse{X};
 #ifdef SPECULARTERM
@@ -10793,8 +10793,8 @@ uniform vec3 vLightGround{X};
 #endif
 #endif
 `;
-M.IncludesShadersStore[Wn] = kn;
-const Hn = "lightVxUboDeclaration", Gn = `#ifdef LIGHT{X}
+M.IncludesShadersStore[kn] = Hn;
+const Gn = "lightVxUboDeclaration", Yn = `#ifdef LIGHT{X}
 uniform Light{X}
 {
 vec4 vLightData;
@@ -10826,8 +10826,8 @@ uniform mat4 lightMatrix{X};
 #endif
 #endif
 `;
-M.IncludesShadersStore[Hn] = Gn;
-const Yn = "prePassVertex", $n = `#ifdef PREPASS_DEPTH
+M.IncludesShadersStore[Gn] = Yn;
+const $n = "prePassVertex", Zn = `#ifdef PREPASS_DEPTH
 vViewPos=(view*worldPos).rgb;
 #endif
 #if defined(PREPASS_VELOCITY) && defined(BONES_VELOCITY_ENABLED)
@@ -10862,16 +10862,16 @@ vPreviousPosition=previousViewProjection*finalPreviousWorld*vec4(positionUpdated
 #endif
 #endif
 `;
-M.IncludesShadersStore[Yn] = $n;
-const Zn = "uvVariableDeclaration", jn = `#if !defined(UV{X}) && defined(MAINUV{X})
+M.IncludesShadersStore[$n] = Zn;
+const jn = "uvVariableDeclaration", Qn = `#if !defined(UV{X}) && defined(MAINUV{X})
 vec2 uv{X}=vec2(0.,0.);
 #endif
 #ifdef MAINUV{X}
 vMainUV{X}=uv{X};
 #endif
 `;
-M.IncludesShadersStore[Zn] = jn;
-const Qn = "samplerVertexImplementation", Kn = `#if defined(_DEFINENAME_) && _DEFINENAME_DIRECTUV==0
+M.IncludesShadersStore[jn] = Qn;
+const Kn = "samplerVertexImplementation", qn = `#if defined(_DEFINENAME_) && _DEFINENAME_DIRECTUV==0
 if (v_INFONAME_==0.)
 {
 v_VARYINGNAME_UV=vec2(_MATRIXNAME_Matrix*vec4(uvUpdated,1.0,0.0));
@@ -10908,8 +10908,8 @@ v_VARYINGNAME_UV=vec2(_MATRIXNAME_Matrix*vec4(uv6,1.0,0.0));
 #endif
 #endif
 `;
-M.IncludesShadersStore[Qn] = Kn;
-const qn = "bumpVertex", Jn = `#if defined(BUMP) || defined(PARALLAX) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC)
+M.IncludesShadersStore[Kn] = qn;
+const Jn = "bumpVertex", ea = `#if defined(BUMP) || defined(PARALLAX) || defined(CLEARCOAT_BUMP) || defined(ANISOTROPIC)
 #if defined(TANGENT) && defined(NORMAL)
 vec3 tbnNormal=normalize(normalUpdated);
 vec3 tbnTangent=normalize(tangentUpdated.xyz);
@@ -10918,13 +10918,13 @@ vTBN=mat3(finalWorld)*mat3(tbnTangent,tbnBitangent,tbnNormal);
 #endif
 #endif
 `;
-M.IncludesShadersStore[qn] = Jn;
-const ea = "fogVertex", ta = `#ifdef FOG
+M.IncludesShadersStore[Jn] = ea;
+const ta = "fogVertex", ia = `#ifdef FOG
 vFogDistance=(view*worldPos).xyz;
 #endif
 `;
-M.IncludesShadersStore[ea] = ta;
-const ia = "shadowsVertex", ra = `#ifdef SHADOWS
+M.IncludesShadersStore[ta] = ia;
+const ra = "shadowsVertex", sa = `#ifdef SHADOWS
 #if defined(SHADOWCSM{X})
 vPositionFromCamera{X}=view*worldPos;
 for (int i=0; i<SHADOWCSMNUM_CASCADES{X}; i++) {
@@ -10945,8 +10945,8 @@ vDepthMetric{X}=(vPositionFromLight{X}.z+light{X}.depthValues.x)/light{X}.depthV
 #endif
 #endif
 `;
-M.IncludesShadersStore[ia] = ra;
-const sa = "vertexColorMixing", na = `#if defined(VERTEXCOLOR) || defined(INSTANCESCOLOR) && defined(INSTANCES)
+M.IncludesShadersStore[ra] = sa;
+const na = "vertexColorMixing", aa = `#if defined(VERTEXCOLOR) || defined(INSTANCESCOLOR) && defined(INSTANCES)
 vColor=vec4(1.0);
 #ifdef VERTEXCOLOR
 #ifdef VERTEXALPHA
@@ -10960,19 +10960,19 @@ vColor*=instanceColor;
 #endif
 #endif
 `;
-M.IncludesShadersStore[sa] = na;
-const aa = "pointCloudVertex", oa = `#if defined(POINTSIZE) && !defined(WEBGPU)
+M.IncludesShadersStore[na] = aa;
+const oa = "pointCloudVertex", la = `#if defined(POINTSIZE) && !defined(WEBGPU)
 gl_PointSize=pointSize;
 #endif
 `;
-M.IncludesShadersStore[aa] = oa;
-const la = "logDepthVertex", ha = `#ifdef LOGARITHMICDEPTH
+M.IncludesShadersStore[oa] = la;
+const ha = "logDepthVertex", da = `#ifdef LOGARITHMICDEPTH
 vFragmentDepth=1.0+gl_Position.w;
 gl_Position.z=log2(max(0.000001,vFragmentDepth))*logarithmicDepthConstant;
 #endif
 `;
-M.IncludesShadersStore[la] = ha;
-const da = "defaultVertexShader", fa = `#include<__decl__defaultVertex>
+M.IncludesShadersStore[ha] = da;
+const fa = "defaultVertexShader", ca = `#include<__decl__defaultVertex>
 #define CUSTOM_VERTEX_BEGIN
 attribute vec3 position;
 #ifdef NORMAL
@@ -11108,8 +11108,8 @@ vMainUV1=uvUpdated;
 #define CUSTOM_VERTEX_MAIN_END
 }
 `;
-M.ShadersStore[da] = fa;
-const ca = new RegExp("^([gimus]+)!");
+M.ShadersStore[fa] = ca;
+const ua = new RegExp("^([gimus]+)!");
 class be {
   /**
    * Creates a new instance of the plugin manager
@@ -11281,7 +11281,7 @@ class be {
             if (n.charAt(0) === "!")
               o = "", n = n.substring(1);
             else {
-              const c = ca.exec(n);
+              const c = ua.exec(n);
               c && c.length >= 2 && (o = c[1], n = n.substring(o.length + 1));
             }
             o.indexOf("g") < 0 && (o += "g");
@@ -11526,7 +11526,7 @@ u([
 u([
   S()
 ], Ct.prototype, "registerForExtraEvents", void 0);
-class ua extends kt {
+class pa extends kt {
   constructor() {
     super(...arguments), this.DETAIL = !1, this.DETAILDIRECTUV = 0, this.DETAIL_NORMALBLENDMETHOD = 0;
   }
@@ -11537,7 +11537,7 @@ class Ue extends Ct {
     this._enable(this._isEnabled), this._internalMarkAllSubMeshesAsTexturesDirty();
   }
   constructor(e, t = !0) {
-    super(e, "DetailMap", 140, new ua(), t), this._texture = null, this.diffuseBlendLevel = 1, this.roughnessBlendLevel = 1, this.bumpLevel = 1, this._normalBlendMethod = _t.MATERIAL_NORMALBLENDMETHOD_WHITEOUT, this._isEnabled = !1, this.isEnabled = !1, this._internalMarkAllSubMeshesAsTexturesDirty = e._dirtyCallbacks[1];
+    super(e, "DetailMap", 140, new pa(), t), this._texture = null, this.diffuseBlendLevel = 1, this.roughnessBlendLevel = 1, this.bumpLevel = 1, this._normalBlendMethod = _t.MATERIAL_NORMALBLENDMETHOD_WHITEOUT, this._isEnabled = !1, this.isEnabled = !1, this._internalMarkAllSubMeshesAsTexturesDirty = e._dirtyCallbacks[1];
   }
   isReadyForSubMesh(e, t, i) {
     return this._isEnabled ? !(e._areTexturesDirty && t.texturesEnabled && i.getCaps().standardDerivatives && this._texture && F.DetailTextureEnabled && !this._texture.isReady()) : !0;
@@ -11606,7 +11606,7 @@ u([
   B("_markAllSubMeshesAsTexturesDirty")
 ], Ue.prototype, "isEnabled", void 0);
 const Nt = { effect: null, subMesh: null };
-class pa extends kt {
+class ma extends kt {
   /**
    * Initializes the Standard Material defines.
    * @param externalProperties The external properties
@@ -11841,7 +11841,7 @@ class v extends di {
   isReadyForSubMesh(e, t, i = !1) {
     if (this._uniformBufferLayoutBuilt || this.buildUniformLayout(), t.effect && this.isFrozen && t.effect._wasPreviouslyReady && t.effect._wasPreviouslyUsingInstances === i)
       return !0;
-    t.materialDefines || (this._callbackPluginEventGeneric(Te.GetDefineNames, this._eventInfo), t.materialDefines = new pa(this._eventInfo.defineNames));
+    t.materialDefines || (this._callbackPluginEventGeneric(Te.GetDefineNames, this._eventInfo), t.materialDefines = new ma(this._eventInfo.defineNames));
     const r = this.getScene(), s = t.materialDefines;
     if (this._isReadyForSubMesh(t))
       return !0;
@@ -12505,12 +12505,12 @@ u([
 ], v.prototype, "useLogarithmicDepth", null);
 Ze("BABYLON.StandardMaterial", v);
 Et.DefaultMaterialFactory = (f) => new v("default material", f);
-const ma = "imageProcessingCompatibility", _a = `#ifdef IMAGEPROCESSINGPOSTPROCESS
+const _a = "imageProcessingCompatibility", ga = `#ifdef IMAGEPROCESSINGPOSTPROCESS
 gl_FragColor.rgb=pow(gl_FragColor.rgb,vec3(2.2));
 #endif
 `;
-M.IncludesShadersStore[ma] = _a;
-const ga = "shadowOnlyPixelShader", va = `precision highp float;
+M.IncludesShadersStore[_a] = ga;
+const va = "shadowOnlyPixelShader", Ea = `precision highp float;
 uniform vec4 vEyePosition;
 uniform float alpha;
 uniform vec3 shadowColor;
@@ -12545,8 +12545,8 @@ gl_FragColor=color;
 #include<imageProcessingCompatibility>
 #define CUSTOM_FRAGMENT_MAIN_END
 }`;
-M.ShadersStore[ga] = va;
-const Ea = "shadowOnlyVertexShader", Sa = `precision highp float;
+M.ShadersStore[va] = Ea;
+const Sa = "shadowOnlyVertexShader", Ta = `precision highp float;
 attribute vec3 position;
 #ifdef NORMAL
 attribute vec3 normal;
@@ -12590,8 +12590,8 @@ gl_PointSize=pointSize;
 #define CUSTOM_VERTEX_MAIN_END
 }
 `;
-M.ShadersStore[Ea] = Sa;
-class Ta extends kt {
+M.ShadersStore[Sa] = Ta;
+class xa extends kt {
   constructor() {
     super(), this.CLIPPLANE = !1, this.CLIPPLANE2 = !1, this.CLIPPLANE3 = !1, this.CLIPPLANE4 = !1, this.CLIPPLANE5 = !1, this.CLIPPLANE6 = !1, this.POINTSIZE = !1, this.FOG = !1, this.NORMAL = !1, this.NUM_BONE_INFLUENCERS = 0, this.BonesPerMesh = 0, this.INSTANCES = !1, this.IMAGEPROCESSINGPOSTPROCESS = !1, this.SKIPFINALCOLORCLAMP = !1, this.rebuild();
   }
@@ -12626,7 +12626,7 @@ class it extends di {
     var r;
     if (this.isFrozen && t.effect && t.effect._wasPreviouslyReady && t.effect._wasPreviouslyUsingInstances === i)
       return !0;
-    t.materialDefines || (t.materialDefines = new Ta());
+    t.materialDefines || (t.materialDefines = new xa());
     const s = t.materialDefines, n = this.getScene();
     if (this._isReadyForSubMesh(t))
       return !0;
@@ -12704,15 +12704,15 @@ class it extends di {
   }
 }
 Ze("BABYLON.ShadowOnlyMaterial", it);
-const xa = {
+const Ma = {
   aspect: 300 / 150,
   enableDebugging: !1,
   enableShadows: !0
 };
-class Ma {
+class Aa {
   constructor(e) {
     Ce(this, "size", 9.5);
-    this.config = { ...xa, ...e }, this.create();
+    this.config = { ...Ma, ...e }, this.create();
   }
   create(e) {
     this.destroy(), Object.assign(this.config, e);
@@ -12819,7 +12819,7 @@ class rt {
   }
 }
 q._FresnelParametersParser = rt.Parse;
-class Aa {
+class Ca {
   constructor() {
   }
 }
@@ -12863,7 +12863,7 @@ class Le extends v {
 `) : "") + (this.CustomParts.Fragment_Definitions ? this.CustomParts.Fragment_Definitions : "")).replace("#define CUSTOM_FRAGMENT_UPDATE_DIFFUSE", this.CustomParts.Fragment_Custom_Diffuse ? this.CustomParts.Fragment_Custom_Diffuse : "").replace("#define CUSTOM_FRAGMENT_UPDATE_ALPHA", this.CustomParts.Fragment_Custom_Alpha ? this.CustomParts.Fragment_Custom_Alpha : "").replace("#define CUSTOM_FRAGMENT_BEFORE_LIGHTS", this.CustomParts.Fragment_Before_Lights ? this.CustomParts.Fragment_Before_Lights : "").replace("#define CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR", this.CustomParts.Fragment_Before_FragColor ? this.CustomParts.Fragment_Before_FragColor : "").replace("#define CUSTOM_FRAGMENT_MAIN_END", this.CustomParts.Fragment_MainEnd ? this.CustomParts.Fragment_MainEnd : ""), this.CustomParts.Fragment_Before_Fog && (Se.ShadersStore[a + "PixelShader"] = Se.ShadersStore[a + "PixelShader"].replace("#define CUSTOM_FRAGMENT_BEFORE_FOG", this.CustomParts.Fragment_Before_Fog)), this._isCreatedShader = !0, this._createdShaderName = a, a;
   }
   constructor(e, t) {
-    super(e, t), this.CustomParts = new Aa(), this.customShaderNameResolve = this.Builder, this.FragmentShader = Se.ShadersStore.defaultPixelShader, this.VertexShader = Se.ShadersStore.defaultVertexShader;
+    super(e, t), this.CustomParts = new Ca(), this.customShaderNameResolve = this.Builder, this.FragmentShader = Se.ShadersStore.defaultPixelShader, this.VertexShader = Se.ShadersStore.defaultVertexShader;
   }
   AddUniform(e, t, i) {
     return this._customUniform || (this._customUniform = new Array(), this._newUniforms = new Array(), this._newSamplerInstances = {}, this._newUniformInstances = {}), i && (t.indexOf("sampler") != -1 ? this._newSamplerInstances[t + "-" + e] = i : this._newUniformInstances[t + "-" + e] = i), this._customUniform.push("uniform " + t + " " + e + ";"), this._newUniforms.push(e), this;
@@ -12926,7 +12926,7 @@ Le.prototype.clone = function(f) {
   const e = this, t = q.Clone(() => new Le(f, this.getScene()), this);
   return t.name = f, t.id = f, t.CustomParts.Fragment_Begin = e.CustomParts.Fragment_Begin, t.CustomParts.Fragment_Definitions = e.CustomParts.Fragment_Definitions, t.CustomParts.Fragment_MainBegin = e.CustomParts.Fragment_MainBegin, t.CustomParts.Fragment_Custom_Diffuse = e.CustomParts.Fragment_Custom_Diffuse, t.CustomParts.Fragment_Before_Lights = e.CustomParts.Fragment_Before_Lights, t.CustomParts.Fragment_Before_Fog = e.CustomParts.Fragment_Before_Fog, t.CustomParts.Fragment_Custom_Alpha = e.CustomParts.Fragment_Custom_Alpha, t.CustomParts.Fragment_Before_FragColor = e.CustomParts.Fragment_Before_FragColor, t.CustomParts.Vertex_Begin = e.CustomParts.Vertex_Begin, t.CustomParts.Vertex_Definitions = e.CustomParts.Vertex_Definitions, t.CustomParts.Vertex_MainBegin = e.CustomParts.Vertex_MainBegin, t.CustomParts.Vertex_Before_PositionUpdated = e.CustomParts.Vertex_Before_PositionUpdated, t.CustomParts.Vertex_Before_NormalUpdated = e.CustomParts.Vertex_Before_NormalUpdated, t.CustomParts.Vertex_After_WorldPosComputed = e.CustomParts.Vertex_After_WorldPosComputed, t.CustomParts.Vertex_MainEnd = e.CustomParts.Vertex_MainEnd, t;
 };
-class Ca {
+class Ra {
   constructor(e) {
     Ce(this, "loadedThemes", {});
     Ce(this, "themeData", {});
@@ -12938,7 +12938,7 @@ class Ca {
   }
   // this will create two materials - one with light text and one with dark text, the underlying color can be changed by color instance buffers
   async loadColorMaterial(e) {
-    const { theme: t, material: i } = e, r = new Le(t + "_light", this.scene), s = Li(e);
+    const { theme: t, material: i } = e, r = new Le(t + "_light", this.scene), s = wi(e);
     i.diffuseTexture && i.diffuseTexture.light && (s.material.diffuseTexture = e.material.diffuseTexture.light, r.diffuseTexture = await this.getTexture("diffuse", s)), i.bumpTexture && (r.bumpTexture = await this.getTexture("bump", e)), i.specularTexture && (r.specularTexture = await this.getTexture("specular", e)), r.allowShaderHotSwapping = !1, r.Vertex_Definitions(`
       attribute vec3 customColor;
       varying vec3 vColor;
@@ -13020,11 +13020,11 @@ class Ca {
     t.type === "color" ? await this.loadColorMaterial(e) : t.type === "standard" ? await this.loadStandardMaterial(e) : console.error(`Material type: ${t.type} not supported`);
   }
 }
-const ii = (f) => typeof requestAnimationFrame == "function" ? requestAnimationFrame(f) : setTimeout(() => f(typeof performance < "u" ? performance.now() : Date.now()), 16), Ra = (f) => {
+const ii = (f) => typeof requestAnimationFrame == "function" ? requestAnimationFrame(f) : setTimeout(() => f(typeof performance < "u" ? performance.now() : Date.now()), 16), Ia = (f) => {
   typeof cancelAnimationFrame == "function" ? cancelAnimationFrame(f) : clearTimeout(f);
 };
 var Y, ke, ge, He, ae, oe, Q, st, fe, nt, at, le, ot, Me, ce, Ie, Fe, Qe, gt, fi, lt, Vt, Ge, ut, vt, ci;
-class Da {
+class La {
   constructor(e) {
     Z(this, Fe);
     Z(this, gt);
@@ -13058,17 +13058,17 @@ class Da {
   }
   // initialize the babylon scene
   async initScene(e) {
-    j(this, ae, e.canvas), x(this, ae).width = e.width, x(this, ae).height = e.height, this.config = e.options, j(this, oe, wi(x(this, ae))), j(this, Q, Oi({ engine: x(this, oe) })), j(this, st, Bi({ engine: x(this, oe), scene: x(this, Q) })), j(this, fe, ei({
+    j(this, ae, e.canvas), x(this, ae).width = e.width, x(this, ae).height = e.height, this.config = e.options, j(this, oe, Fi(x(this, ae))), j(this, Q, Ni({ engine: x(this, oe) })), j(this, st, Vi({ engine: x(this, oe), scene: x(this, Q) })), j(this, fe, ei({
       enableShadows: this.config.enableShadows,
       shadowTransparency: this.config.shadowTransparency,
       intensity: this.config.lightIntensity,
       scene: x(this, Q)
-    })), j(this, nt, new Ma({
+    })), j(this, nt, new Aa({
       enableShadows: this.config.enableShadows,
       aspect: x(this, ae).width / x(this, ae).height,
       lights: x(this, fe),
       scene: x(this, Q)
-    })), j(this, at, new Ca({ scene: x(this, Q) })), this.onInitComplete();
+    })), j(this, at, new Ra({ scene: x(this, Q) })), this.onInitComplete();
   }
   connect(e) {
     j(this, le, e), x(this, le).postMessage({
@@ -13136,7 +13136,7 @@ class Da {
     this.onThemeLoaded({ id: t });
   }
   clear() {
-    x(this, Me) !== null && (Ra(x(this, Me)), j(this, Me, null)), x(this, Ie) && (j(this, Ie, null), de(this, Ge, ut).call(this)), !(!Object.keys(x(this, Y)).length && !x(this, ge)) && (this.diceBufferView.byteLength && this.diceBufferView.fill(0), x(this, He).forEach((e) => clearTimeout(e)), x(this, oe).stopRenderLoop(), Object.values(x(this, Y)).forEach((e) => {
+    x(this, Me) !== null && (Ia(x(this, Me)), j(this, Me, null)), x(this, Ie) && (j(this, Ie, null), de(this, Ge, ut).call(this)), !(!Object.keys(x(this, Y)).length && !x(this, ge)) && (this.diceBufferView.byteLength && this.diceBufferView.fill(0), x(this, He).forEach((e) => clearTimeout(e)), x(this, oe).stopRenderLoop(), Object.values(x(this, Y)).forEach((e) => {
       e.mesh && e.mesh.dispose();
     }), j(this, Y, {}), j(this, ke, 0), j(this, ge, 0), x(this, Q).render());
   }
@@ -13290,7 +13290,7 @@ class Da {
     if (e.asleep = !0, await Re.getRollResult(e, x(this, Q)), e.d10Instance || e.dieParent) {
       if ((t = e == null ? void 0 : e.d10Instance) != null && t.asleep || (i = e == null ? void 0 : e.dieParent) != null && i.asleep) {
         const r = e.config.sides === 100 ? e : e.dieParent, s = e.config.sides === 10 ? e : e.d10Instance;
-        r.rawValue && (r.value = r.rawValue), r.rawValue = r.value, r.value = r.value + s.value, this.onRollResult({
+        r.rawValue !== void 0 && (r.value = r.rawValue), r.rawValue = r.value, r.value = Li(r.value, s.value), this.onRollResult({
           rollId: r.config.rollId,
           value: r.value
         });
@@ -13350,7 +13350,7 @@ Y = new WeakMap(), ke = new WeakMap(), ge = new WeakMap(), He = new WeakMap(), a
 }, Ge = new WeakSet(), ut = function() {
   var t;
   const e = x(this, ae).width / x(this, ae).height;
-  Ui(x(this, st), x(this, Ie), e), x(this, nt).create({ aspect: Math.max(e, ((t = x(this, Ie)) == null ? void 0 : t.aspect) ?? 0) });
+  Bi(x(this, st), x(this, Ie), e), x(this, nt).create({ aspect: Math.max(e, ((t = x(this, Ie)) == null ? void 0 : t.aspect) ?? 0) });
 }, vt = new WeakSet(), ci = async function(e) {
   x(this, oe).activeRenderLoops.length === 0 && this.render(e.newStartPoint);
   const t = {
@@ -13385,6 +13385,6 @@ Y = new WeakMap(), ke = new WeakMap(), ge = new WeakMap(), He = new WeakMap(), a
   })), i;
 };
 export {
-  Da as default
+  La as default
 };
 //# sourceMappingURL=world.onscreen.js.map

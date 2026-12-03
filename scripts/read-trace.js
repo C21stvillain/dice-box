@@ -7,7 +7,7 @@ const meshes = {
 }
 
 // The value on the collider face that points up (down for a d4) in the die's last frame.
-const faceValue = (family, dieType, [qx, qy, qz, qw]) => {
+const topFace = (family, dieType, [qx, qy, qz, qw]) => {
 	const { positions: p, indices } = meshes[family].meshes.find(m => m.name === `${dieType}_collider`)
 	const faces = meshes[family].colliderFaceMap[dieType]
 	const [x, y, z, w] = [-qx, -qy, -qz, qw]
@@ -26,8 +26,9 @@ const faceValue = (family, dieType, [qx, qy, qz, qw]) => {
 			value = faces[face]
 		}
 	}
-	return dieType === 'd10' && value === 0 ? 10 : value
+	return { value: dieType === 'd10' && value === 0 ? 10 : value, upness: best }
 }
+const faceValue = (...die) => topFace(...die).value
 
 export const lastPoses = trace => {
 	const floats = new Float32Array(Uint8Array.from(Buffer.from(trace.frames.data, 'base64')).buffer)
@@ -37,6 +38,10 @@ export const lastPoses = trace => {
 		return { die, position: Array.from(floats.slice(base + 1, base + 4)), quaternion: Array.from(floats.slice(base + 4, base + 8)) }
 	})
 }
+
+// Whether every die ends within 5 degrees of flat; a leaning one has no single top face to compare.
+export const restsFlat = trace => lastPoses(trace).every(({ die, quaternion }) =>
+	topFace(die.theme, die.auxiliary || !meshes[die.theme].colliderFaceMap[die.dieType] ? 'd10' : die.dieType, quaternion).upness > Math.cos(5 * Math.PI / 180))
 
 // What each rolled die shows at rest, and what the roll recorded for it.
 export const readFaces = trace => lastPoses(trace).map(({ die, quaternion }) => {
@@ -55,8 +60,8 @@ export const readFaces = trace => lastPoses(trace).map(({ die, quaternion }) => 
 export const expectedFaces = trace => trace.metadata.renderDice.map(die => {
 	const value = trace.metadata.rolls.find(roll => roll.rollId === die.resultRollId).value
 	if (die.dieType === 'd100' && !die.auxiliary) {
-		// the ones die's 0 counts as 10, so 20 is a 10 and a 0
-		return (value - (value % 10 || 10)) % 100
+		// 100 is 00 and 0
+		return (value - value % 10) % 100
 	}
 	return die.auxiliary ? value % 10 : value
 })
