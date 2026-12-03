@@ -74,3 +74,27 @@ await check('a bad mesh entry is refused', async () => {
 	}
 	await assert.rejects(simulateRoll({ notation: '1d6', mesh: 'd6:nope' }))
 })
+
+await check('a die takes its named profile and size, and the recording says so', async () => {
+	const plain = await simulateRoll({ notation: '1d20+1d6', seed: 'p' })
+	const named = await simulateRoll({ notation: '1d20+1d6', seed: 'p', profile: 'd20:default', dieScale: 'd20:1' })
+	assert.equal(named.frames.data, plain.frames.data)
+	assert.ok(named.metadata.renderDice.every(die => !('physicsProfile' in die) && !('dieScale' in die)))
+
+	const tuned = await simulateRoll({ notation: '1d20+1d6', seed: 'p', profile: 'd20:stone', dieScale: 'd20:9' })
+	assert.notEqual(tuned.frames.data, plain.frames.data)
+	const [d20, d6] = tuned.metadata.renderDice
+	assert.deepEqual([d20.physicsProfile, d20.dieScale], ['stone', 2])
+	assert.deepEqual([d6.physicsProfile, d6.dieScale], [undefined, undefined])
+	for (const name of ['stone', 'metal', 'wood', 'light']) {
+		const trace = await simulateRoll({ notation: ALL_DICE, seed: name, profile: ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(die => `${die}:${name}`).join(','), dieScale: 'd20:1.6' })
+		assert.equal(trace.metadata.timedOut, false, name)
+		assert.deepEqual(readFaces(trace), expectedFaces(trace), name)
+	}
+})
+
+await check('a profile or size nobody named is refused', async () => {
+	await assert.rejects(simulateRoll({ notation: '1d6', profile: 'd6:lead' }), /Invalid profile entry/)
+	await assert.rejects(simulateRoll({ notation: '1d6', profile: 'd6:constructor' }), /Invalid profile entry/)
+	await assert.rejects(simulateRoll({ notation: '1d6', dieScale: 'd6:big' }), /Invalid dieScale entry/)
+})

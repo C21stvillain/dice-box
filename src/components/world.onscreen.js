@@ -124,13 +124,14 @@ class WorldOnscreen {
 			)
 		}
 		if(prevConfig.scale !== this.config.scale) {
-			Object.values(this.#dieCache).forEach(({mesh}) => {
+			Object.values(this.#dieCache).forEach(({mesh, config}) => {
 				if(mesh){
 					const {x = 1,y = 1,z = 1} = mesh?.metadata?.baseScale
+					const scale = this.config.scale * (config?.dieScale || 1)
 					mesh.scaling = new Vector3(
-						this.config.scale * x,
-						this.config.scale * y,
-						this.config.scale * z
+						scale * x,
+						scale * y,
+						scale * z
 					)
 				}
 			})
@@ -357,7 +358,8 @@ class WorldOnscreen {
 				...die,
 				assetPath: this.config.assetPath,
 				enableShadows: this.config.enableShadows,
-				scale: this.config.scale,
+				// a recording may size one die apart from the rest
+				scale: this.config.scale * (die.dieScale || 1),
 				lights: this.#lights,
 				colorSuffix: die.colorSuffix || '',
 				themeColor: die.themeColor || metadata.themeColor || this.config.themeColor,

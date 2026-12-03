@@ -37,6 +37,8 @@ const handleRollApi = async (req, res, next) => {
 			notation: getNotation(url.searchParams),
 			theme: url.searchParams.get('theme') || undefined,
 			mesh: url.searchParams.get('mesh') || undefined,
+			profile: url.searchParams.get('profile') || undefined,
+			dieScale: url.searchParams.get('dieScale') || undefined,
 			themeColor: url.searchParams.get('themeColor') || undefined,
 			seed: url.searchParams.get('seed') || undefined,
 			width: numberParam(url.searchParams, 'width'),

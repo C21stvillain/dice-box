@@ -55,6 +55,18 @@ const clampOptions = options => {
 	return options
 }
 
+// How a die of a theme moves. A named profile overrides the roll's own options for that die; callers
+// pick a name, never numbers. `default` is the roll's options unchanged.
+export const physicsProfiles = {
+	default: {},
+	stone: { mass: 4, gravity: 2, spinForce: 4, throwForce: 4, friction: .9, restitution: .05 },
+	metal: { mass: 3, gravity: 1.6, spinForce: 5, throwForce: 5, friction: .6, restitution: .3 },
+	wood: { mass: 1.6, gravity: 1.2, spinForce: 5, throwForce: 5, friction: .9, restitution: .25 },
+	light: { mass: .4, gravity: .7, spinForce: 7, throwForce: 3, restitution: .6, linearDamping: .45, angularDamping: .35 },
+}
+// A die's size relative to the roll's `scale`.
+export const dieScaleRange = [.6, 2]
+
 // Per-die settings are keyed by the die the player picked a theme for; a percentile die's
 // ones die belongs to the d100.
 const dieKeys = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100']
@@ -151,7 +163,7 @@ const buildRollData = ({ parsedNotation, lookFor, delay }) => {
 		const data = notation.data || normalized.data
 		const dieType = normalizeDieType(sides)
 
-		const { theme, themeColor, meshName, colorSuffix } = lookFor(dieType)
+		const { theme, themeColor, meshName, colorSuffix, look } = lookFor(dieType)
 
 		const group = {
 			id: groupId,
@@ -176,6 +188,7 @@ const buildRollData = ({ parsedNotation, lookFor, delay }) => {
 				theme,
 				themeColor,
 				meshName,
+				...look,
 			}
 			rolls.push(roll)
 			group.rolls.push(roll)
@@ -220,7 +233,7 @@ const appendRequestedRollData = ({ requestedRoll, groups, rolls, renderDice, loo
 	const id = rolls.length
 	const sides = requestedRoll.sides === 'fate' ? 'fate' : requestedRoll.sides
 	const dieType = normalizeDieType(sides)
-	const { theme, themeColor, meshName, colorSuffix } = lookFor(dieType)
+	const { theme, themeColor, meshName, colorSuffix, look } = lookFor(dieType)
 
 	const group = {
 		id: groupId,
@@ -242,6 +255,7 @@ const appendRequestedRollData = ({ requestedRoll, groups, rolls, renderDice, loo
 		theme,
 		themeColor,
 		meshName,
+		...look,
 		reroll: true,
 	}
 
@@ -282,18 +296,26 @@ const computeSpin = (spin = defaultRollOptions.spinForce, spinScale = 40) => spi
 const computeThrowForce = (throwForce = defaultRollOptions.throwForce, mass = defaultRollOptions.mass, scale = defaultRollOptions.scale) => throwForce / 2 / mass * (1 + scale / 6)
 const computeStartingHeight = (height = defaultRollOptions.startingHeight) => height < 1 ? 1 : height
 
+// The engine's own units for one set of options.
+const toPhysics = options => ({
+	...options,
+	gravity: computeGravity(options.gravity, options.mass),
+	mass: computeMass(options.mass),
+	spinForce: computeSpin(options.spinForce),
+	throwForce: computeThrowForce(options.throwForce, options.mass, options.scale),
+	startingHeight: computeStartingHeight(options.startingHeight),
+})
+
 const createPhysicsContext = ({ Ammo, themes, options, random }) => {
-	const config = {
-		...options,
-		gravity: computeGravity(options.gravity, options.mass),
-		mass: computeMass(options.mass),
-		spinForce: computeSpin(options.spinForce),
-		throwForce: computeThrowForce(options.throwForce, options.mass, options.scale),
-		startingHeight: computeStartingHeight(options.startingHeight),
-	}
+	const config = toPhysics(options)
+	// the settings one die is thrown with: the roll's, or its profile and size over them
+	const configFor = ({ physicsProfile, dieScale = 1 }) => physicsProfile || dieScale !== 1
+		? toPhysics({ ...options, ...physicsProfiles[physicsProfile], scale: options.scale * dieScale })
+		: config
 	const aspect = options.width / options.height
 	const tmpBtTrans = new Ammo.btTransform()
 	const colliders = {}
+	const hulls = new Map()
 	const boxParts = []
 
 	const temps = []
@@ -329,22 +351,28 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 		]
 	}
 
-	const createConvexHull = mesh => {
+	const createConvexHull = (mesh, scale) => {
 		const convexMesh = new Ammo.btConvexHullShape()
 		for (let i = 0; i < mesh.positions.length; i += 3) {
 			convexMesh.addPoint(vec(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]), true)
 		}
-		convexMesh.setLocalScaling(vec(mesh.scaling[0] * config.scale, mesh.scaling[1] * config.scale, mesh.scaling[2] * config.scale))
+		convexMesh.setLocalScaling(vec(mesh.scaling[0] * scale, mesh.scaling[1] * scale, mesh.scaling[2] * scale))
 		collisionShapes.push(convexMesh)
 		return convexMesh
 	}
 
 	themes.forEach(themeData => themeData.colliders.forEach(model => {
-		colliders[`${themeData.meshName}_${model.name}`] = {
-			...model,
-			convexHull: createConvexHull(model),
-		}
+		colliders[`${themeData.meshName}_${model.name}`] = model
 	}))
+
+	// one hull per collider and size, shared by the dice that use it
+	const hullFor = (key, scale) => {
+		const cacheKey = `${key}@${scale}`
+		if (!hulls.has(cacheKey)) {
+			hulls.set(cacheKey, createConvexHull(colliders[key], scale))
+		}
+		return hulls.get(cacheKey)
+	}
 
 	const createRigidBody = (collisionShape, params) => {
 		const {
@@ -359,6 +387,8 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 			],
 			friction = config.friction,
 			restitution = config.restitution,
+			linearDamping = config.linearDamping,
+			angularDamping = config.angularDamping,
 		} = params
 
 		const transform = new Ammo.btTransform()
@@ -384,7 +414,7 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 		rigidBody.setCollisionFlags(collisionFlags)
 		rigidBody.setFriction(friction)
 		rigidBody.setRestitution(restitution)
-		rigidBody.setDamping(config.linearDamping, config.angularDamping)
+		rigidBody.setDamping(linearDamping, angularDamping)
 
 		return rigidBody
 	}
@@ -438,17 +468,17 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 		addBoxPart('box_wall_west', [(size * aspect / 2) + .5, 0, 0], wallWest)
 	}
 
-	const rollDie = die => {
+	const rollDie = (die, own) => {
 		die.setLinearVelocity(vec(
-			randomRange(random, -config.startPosition[0] * .5, -config.startPosition[0] * config.throwForce),
+			randomRange(random, -config.startPosition[0] * .5, -config.startPosition[0] * own.throwForce),
 			randomRange(random, -config.startPosition[1], -config.startPosition[1] * 2),
-			randomRange(random, -config.startPosition[2] * .5, -config.startPosition[2] * config.throwForce),
+			randomRange(random, -config.startPosition[2] * .5, -config.startPosition[2] * own.throwForce),
 		))
 
 		const flippy = random() > .5 ? 1 : -1
-		const spinny = randomRange(random, config.spinForce * .5, config.spinForce)
+		const spinny = randomRange(random, own.spinForce * .5, own.spinForce)
 		const force = vec(spinny * flippy, spinny * -flippy, spinny * flippy)
-		const scale = Math.abs(config.scale - 1) + config.scale * config.scale * (die.mass / config.mass) * .75
+		const scale = Math.abs(own.scale - 1) + own.scale * own.scale * (die.mass / own.mass) * .75
 		die.applyImpulse(force, vec(scale, scale, scale))
 	}
 
@@ -457,21 +487,31 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 			setStartPosition()
 		}
 		const dieType = normalizeDieType(renderDie.sides)
-		const collider = colliders[`${renderDie.meshName}_${dieType}_collider`]
+		const key = `${renderDie.meshName}_${dieType}_collider`
+		const collider = colliders[key]
 		if (!collider) {
 			throw new Error(`No collider found for ${dieType}.`)
 		}
+		const own = configFor(renderDie)
 		const colliderMass = collider.physicsMass || .1
-		const mass = colliderMass * config.mass * config.scale
-		const body = createRigidBody(collider.convexHull, {
+		const mass = colliderMass * own.mass * own.scale
+		const body = createRigidBody(hullFor(key, own.scale), {
 			mass,
 			pos: config.startPosition,
+			friction: own.friction,
+			restitution: own.restitution,
+			linearDamping: own.linearDamping,
+			angularDamping: own.angularDamping,
 		})
 		body.id = renderDie.id
 		body.timeout = config.settleTimeout
 		body.mass = mass
 		physicsWorld.addRigidBody(body)
-		rollDie(body)
+		// after adding: the world hands every new body its own gravity
+		if (own.gravity !== config.gravity) {
+			body.setGravity(vec(0, -9.81 * own.gravity, 0))
+		}
+		rollDie(body, own)
 		return body
 	}
 
@@ -673,6 +713,8 @@ export const simulateRollWithLoaders = async ({
 	const random = seed === undefined || seed === null || seed === '' ? Math.random : seededRandom(seed)
 	// `theme` names the mesh family of every die that `mesh` does not
 	const meshByDie = parseByDie(options.mesh, 'mesh', name => /^[\w-]+$/.test(name) ? name : undefined)
+	const profileByDie = parseByDie(options.profile, 'profile', name => Object.hasOwn(physicsProfiles, name) ? name : undefined)
+	const scaleByDie = parseByDie(options.dieScale, 'dieScale', text => Number(text) > 0 ? clamp(Number(text), dieScaleRange) : undefined)
 	const families = [...new Set([theme, ...Object.values(meshByDie)])]
 	const [Ammo, ...themes] = await Promise.all([
 		getAmmo(),
@@ -686,7 +728,19 @@ export const simulateRollWithLoaders = async ({
 		if (!data.diceAvailable.includes(dieType)) {
 			throw new Error(`${dieType} is not available in theme '${family}'.`)
 		}
-		return { theme: family, themeColor, meshName: data.meshName, colorSuffix: getColorSuffix(data, themeColor) }
+		const physicsProfile = profileByDie[dieType]
+		const dieScale = scaleByDie[dieType]
+		return {
+			theme: family,
+			themeColor,
+			meshName: data.meshName,
+			colorSuffix: getColorSuffix(data, themeColor),
+			// carried on the die only when set: the replay draws it at `dieScale`
+			look: {
+				...(physicsProfile && physicsProfile !== 'default' ? { physicsProfile } : {}),
+				...(dieScale && dieScale !== 1 ? { dieScale } : {}),
+			},
+		}
 	}
 	const parsedRoll = parseRollNotationInput(notation, themeData.diceAvailable, {
 		maxNotationLength: options.maxNotationLength,

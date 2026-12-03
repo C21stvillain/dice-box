@@ -152,6 +152,8 @@ const simulateFromRequest = request => {
 		notation: getNotation(params),
 		theme: params.get('theme') || undefined,
 		mesh: params.get('mesh') || undefined,
+		profile: params.get('profile') || undefined,
+		dieScale: params.get('dieScale') || undefined,
 		themeColor: params.get('themeColor') || undefined,
 		seed: params.get('seed') || undefined,
 		width: numberParam(params, 'width'),
