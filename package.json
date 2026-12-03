@@ -45,7 +45,8 @@
     "copy-assets": "node copyAssets.js",
     "test:roll20-adapter": "node scripts/verify-roll20-adapter.js",
     "test:roll-server": "node scripts/verify-roll-server.js",
-    "test:fit-table": "node scripts/verify-fit-table.js"
+    "test:fit-table": "node scripts/verify-fit-table.js",
+    "test:theme-maps": "node scripts/verify-theme-maps.js"
   },
   "dependencies": {
     "@3d-dice/dice-roller-parser": "^0.2.6",

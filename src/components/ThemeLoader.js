@@ -5,6 +5,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { CustomMaterial } from '@babylonjs/materials/custom/customMaterial';
 import { SerializationHelper } from '@babylonjs/core/Misc/decorators'
 import { deepCopy } from '../helpers'
+import { maskReflectionShader } from '../helpers/reflectionMask'
 
 // this is a monkey patch for cloning CustomMaterial in BabylonJS
 CustomMaterial.prototype.clone = function (name)  {
@@ -42,7 +43,9 @@ class ThemeLoader {
   async loadStandardMaterial(options) {
     const {theme, material: matParams} = options
     //TODO: apply more matParams
-    const diceMaterial = new StandardMaterial(theme, this.scene);
+    // only a masked reflection needs its own shader; every other theme stays on the plain material
+    const Material = this.hasReflectionMask(matParams) ? CustomMaterial : StandardMaterial
+    const diceMaterial = new Material(theme, this.scene);
 
     // TODO: make these methods reusable getDiffuseTexture(matParams, material)
     if(matParams.diffuseTexture){
@@ -57,6 +60,7 @@ class ThemeLoader {
 
     diceMaterial.allowShaderHotSwapping = false
     this.applyReflection([diceMaterial], options)
+    await this.applyMaps([diceMaterial], options)
 
     // other fun params for the future
     // diceMaterial.useAlphaFromDiffuseTexture
@@ -123,6 +127,36 @@ class ThemeLoader {
     diceMatDark.AddAttribute('customColor')
     // after the clone, which would otherwise copy the texture instead of sharing it
     this.applyReflection([diceMatLight, diceMatDark], options)
+    await this.applyMaps([diceMatLight, diceMatDark], options)
+  }
+
+  hasReflectionMask(matParams) {
+    return !!(matParams.reflectionTexture && matParams.reflectionMaskTexture && matParams.diffuseTexture)
+  }
+
+  // Both opt-in, from the theme folder. `emissiveTexture` is a glow added to the lit die, whatever its
+  // colour. `reflectionMaskTexture` multiplies the environment reflection per pixel: black none,
+  // white full, a colour for tinted metal.
+  async applyMaps(materials, options) {
+    const {material: matParams} = options
+    if(matParams.emissiveTexture){
+      const texture = await this.getTexture('emissive', options)
+      if(texture){
+        materials.forEach(material => {
+          material.emissiveTexture = texture
+          material.useEmissiveAsIllumination = true
+        })
+      }
+    }
+    if(this.hasReflectionMask(matParams)){
+      const mask = await this.getTexture('reflectionMask', options)
+      if(mask){
+        materials.forEach(material => {
+          material.AddUniform('reflectionMaskSampler', 'sampler2D', mask)
+          material.FragmentShader = maskReflectionShader(material.FragmentShader)
+        })
+      }
+    }
   }
 
   // Opt-in: a theme names an equirectangular image in the shared environments folder, and a strength.
@@ -177,6 +211,14 @@ class ThemeLoader {
             }
           break;
       
+        case "emissive":
+        case "reflectionMask":
+          texture = await this.importTextureAsync(`${basePath}/${matParams[textureKey]}`, theme)
+          if(texture && matParams[level] !== undefined) {
+            texture.level = matParams[level]
+          }
+          break;
+
         default:
           throw new Error(`Texture type: ${type} is not supported`)
       }
