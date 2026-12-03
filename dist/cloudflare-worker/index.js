@@ -58489,6 +58489,25 @@ var defaultRollOptions = {
   maxSides: 100,
   maxRerollDepth: 100
 };
+var stopRule = {
+  flatCos: Math.cos(4 * Math.PI / 180),
+  // leaning: "all but stopped" speeds, and how many frames in a row before the tip
+  tipSpeed: 0.1,
+  tipSpin: 0.15,
+  calmFrames: 8,
+  maxTips: 4,
+  // the tip: turn, hop along the table and up
+  spin: 3,
+  push: 0.5,
+  lift: 0.3,
+  // how strongly the hop leans to the middle of the table, and how near a die counts as touching
+  centre: 2,
+  touching: 1.2,
+  // a leaning die may run this far past `settleTimeout`; a tipped one stops as soon as it is flat and slow
+  extraMs: 1e3,
+  restSpeed: 0.3,
+  restSpin: 0.6
+};
 var optionRanges = {
   width: [600, 2560],
   height: [600, 1440],
@@ -58895,6 +58914,8 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themes, options, rand
       angularDamping: own.angularDamping
     });
     body.id = renderDie.id;
+    body.calm = 0;
+    body.tips = 0;
     body.timeout = config.settleTimeout;
     body.mass = mass;
     physicsWorld.addRigidBody(body);
@@ -58904,6 +58925,14 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themes, options, rand
     rollDie(body, own);
     return body;
   }, "addDie");
+  const tip = /* @__PURE__ */ __name((body, [x, z], { normal, up }, strength) => {
+    const axis = [-normal[2] * up, 0, normal[0] * up];
+    const turn = stopRule.spin * strength / (Math.hypot(...axis) || 1);
+    const away = stopRule.push * strength;
+    body.activate(true);
+    body.setAngularVelocity(vec(axis[0] * turn, 0, axis[2] * turn));
+    body.setLinearVelocity(vec(x * away, stopRule.lift * strength, z * away));
+  }, "tip");
   const getTransform = /* @__PURE__ */ __name((body) => {
     const motionState = body.getMotionState();
     if (!motionState) {
@@ -58981,6 +59010,7 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themes, options, rand
     physicsWorld,
     addDie,
     getTransform,
+    tip,
     vec,
     cleanup
   };
@@ -59035,6 +59065,52 @@ var intersectRayTriangle = /* @__PURE__ */ __name((direction, v0, v1, v2) => {
   const t = f * dot(edge2, q);
   return t > epsilon ? t : null;
 }, "intersectRayTriangle");
+var faceNormalCache = /* @__PURE__ */ new WeakMap();
+var faceNormals = /* @__PURE__ */ __name((themeData, dieType) => {
+  const collider = themeData.colliders.find((model) => model.name === `${dieType}_collider`);
+  let normals = faceNormalCache.get(collider);
+  if (!normals) {
+    normals = [];
+    const faceMap = themeData.colliderFaceMap[dieType];
+    for (let i = 0; i < collider.indices.length; i += 3) {
+      if (faceMap[i / 3] === void 0) {
+        continue;
+      }
+      const [a, b, c] = [0, 1, 2].map((k) => collider.positions.slice(collider.indices[i + k] * 3, collider.indices[i + k] * 3 + 3));
+      const normal = cross(sub(b, a), sub(c, a));
+      const length = Math.hypot(...normal) * Math.sign(dot(normal, [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]));
+      normals.push(normal.map((value) => value / length));
+    }
+    faceNormalCache.set(collider, normals);
+  }
+  return normals;
+}, "faceNormals");
+var leanOf = /* @__PURE__ */ __name(({ renderDie, state, themeData }) => {
+  const up = renderDie.dieType === "d4" && themeData.d4FaceDown ? -1 : 1;
+  let best = { cos: -Infinity };
+  for (const local of faceNormals(themeData, renderDie.dieType)) {
+    const normal = rotateVector(local, state.quaternion);
+    if (normal[1] * up > best.cos) {
+      best = { cos: normal[1] * up, normal, up };
+    }
+  }
+  return best;
+}, "leanOf");
+var clearOf = /* @__PURE__ */ __name(({ id, position: [x, , z] }, states) => {
+  const middle = Math.hypot(x, z) || 1;
+  let dx = -x / middle * stopRule.centre;
+  let dz = -z / middle * stopRule.centre;
+  for (const other of states) {
+    const [ox, , oz] = other.position;
+    const gap = Math.hypot(x - ox, z - oz);
+    if (other.body && other.id !== id && gap > 0 && gap < stopRule.touching) {
+      dx += (x - ox) / gap;
+      dz += (z - oz) / gap;
+    }
+  }
+  const length = Math.hypot(dx, dz) || 1;
+  return [dx / length, dz / length];
+}, "clearOf");
 var resolveDieValue = /* @__PURE__ */ __name(({ renderDie, state, themeData }) => {
   const collider = themeData.colliders.find((model) => model.name === `${renderDie.dieType}_collider`);
   const faceMap = themeData.colliderFaceMap[renderDie.dieType];
@@ -59162,9 +59238,11 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
     }
   }, "ensureState");
   renderDice.forEach(ensureState);
+  const renderById = new Map(renderDice.map((die) => [die.id, die]));
   const scheduledDice = [];
   const scheduleDie = /* @__PURE__ */ __name((die) => {
     ensureState(die);
+    renderById.set(die.id, die);
     scheduledDice.push(die);
     scheduledDice.sort((a, b) => a.delayMs - b.delayMs);
   }, "scheduleDie");
@@ -59271,8 +59349,27 @@ var simulateRollWithLoaders = /* @__PURE__ */ __name(async ({
           state.quaternion = transform.quaternion;
         }
         const speed = body.getLinearVelocity().length();
-        const tilt = body.getAngularVelocity().length();
-        if (speed < 0.01 && tilt < 5e-3 || body.timeout < 0) {
+        const spin = body.getAngularVelocity().length();
+        const still = speed < 0.01 && spin < 5e-3;
+        const nearly = speed < stopRule.tipSpeed && spin < stopRule.tipSpin;
+        const resting = body.tips > 0 && speed < stopRule.restSpeed && spin < stopRule.restSpin;
+        let stop = still || body.timeout < 0;
+        body.calm = nearly ? body.calm + 1 : 0;
+        if (stop || nearly || resting) {
+          const renderDie = renderById.get(body.id);
+          const lean = leanOf({ renderDie, state, themeData: themeByName[renderDie.theme] });
+          if (lean.cos >= stopRule.flatCos) {
+            stop ||= resting;
+          } else if (body.tips < stopRule.maxTips && body.timeout > -stopRule.extraMs) {
+            stop = false;
+            if (body.calm >= stopRule.calmFrames) {
+              body.tips++;
+              physics.tip(body, clearOf(state, stateById.values()), lean, body.tips);
+              body.calm = 0;
+            }
+          }
+        }
+        if (stop) {
           state.asleep = true;
           body.asleep = true;
           body.setMassProps(0, physics.vec(0, 0, 0));

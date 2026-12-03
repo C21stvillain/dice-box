@@ -89,6 +89,18 @@ await check('a percentile roll is its tens plus its ones, and 00 with 0 is 100',
 	}
 })
 
+await check('dice do not freeze leaning', async () => {
+	for (const theme of ['default', 'smooth']) {
+		for (const notation of ['1d4', '1d6', '1d8', '1d10', '1d12', '1d20']) {
+			let leaning = 0
+			for (let i = 0; i < 100; i++) {
+				if (!restsFlat(await simulateRoll({ notation, theme, seed: `t${i}` }))) leaning++
+			}
+			assert.ok(leaning <= 3, `${theme} ${notation}: ${leaning} of 100 leaning`)
+		}
+	}
+})
+
 await check('a bad mesh entry is refused', async () => {
 	for (const mesh of ['d7:smooth', 'd6', 'd6:../x', 'd6:smooth:1']) {
 		await assert.rejects(simulateRoll({ notation: '1d6', mesh }), /Invalid mesh entry/)
