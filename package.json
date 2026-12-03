@@ -43,7 +43,8 @@
     "cf:deploy": "wrangler deploy --config wrangler.toml",
     "cf:dry-run": "wrangler deploy --dry-run --outdir dist/cloudflare-worker --config wrangler.toml",
     "copy-assets": "node copyAssets.js",
-    "test:roll20-adapter": "node scripts/verify-roll20-adapter.js"
+    "test:roll20-adapter": "node scripts/verify-roll20-adapter.js",
+    "test:roll-server": "node scripts/verify-roll-server.js"
   },
   "dependencies": {
     "@3d-dice/dice-roller-parser": "^0.2.6",

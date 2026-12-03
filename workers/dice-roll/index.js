@@ -72,6 +72,10 @@ const instantiateWasmModule = (moduleOrBytes, imports, receiveInstance) => {
 const getAmmo = async () => {
 	if (!ammoPromise) {
 		ammoPromise = AmmoFactory.call(globalThis, {
+			// an abort (out of memory) leaves the instance dead: the next request builds a new one
+			onAbort() {
+				ammoPromise = undefined
+			},
 			instantiateWasm(imports, receiveInstance) {
 				return instantiateWasmModule(ammoWasm, imports, receiveInstance)
 			},
@@ -200,10 +204,15 @@ export default {
 			const payload = await simulateFromRequest(request)
 			return jsonResponse(payload)
 		} catch (error) {
+			// a trap inside the physics (not only an abort) also leaves the instance unusable
+			const crashed = error instanceof WebAssembly.RuntimeError
+			if (crashed) {
+				ammoPromise = undefined
+			}
 			return jsonResponse({
 				error: error.message || 'Unable to simulate roll',
 			}, {
-				status: error.statusCode || 400,
+				status: error.statusCode || (crashed ? 500 : 400),
 			})
 		}
 	},

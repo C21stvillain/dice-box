@@ -30,6 +30,31 @@ export const defaultRollOptions = {
 	maxRerollDepth: 100,
 }
 
+// Callers of the public roll API choose these, so each is held to a range a real table can use.
+export const optionRanges = {
+	width: [600, 2560],
+	height: [600, 1440],
+	frameRate: [24, 60],
+	delay: [0, 100],
+	scale: [2, 10],
+	mass: [.1, 10],
+	gravity: [0, 10],
+	spinForce: [0, 20],
+	throwForce: [0, 20],
+	settleTimeout: [500, 10000],
+	maxDurationMs: [1000, 15000],
+}
+
+const clamp = (value, [min, max]) => Math.max(min, Math.min(value, max))
+
+const clampOptions = options => {
+	for (const [key, range] of Object.entries(optionRanges)) {
+		const value = Number(options[key])
+		options[key] = clamp(Number.isFinite(value) ? value : defaultRollOptions[key], range)
+	}
+	return options
+}
+
 const hashSeed = seed => {
 	let hash = 2166136261
 	const seedString = String(seed)
@@ -262,7 +287,9 @@ const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
 	const colliders = {}
 	const boxParts = []
 
-	const vec = (x, y, z) => new Ammo.btVector3(x, y, z)
+	const temps = []
+	const keep = object => (temps.push(object), object)
+	const vec = (x, y, z) => keep(new Ammo.btVector3(x, y, z))
 
 	const rigidBodies = []
 	const collisionShapes = []
@@ -328,7 +355,7 @@ const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
 		const transform = new Ammo.btTransform()
 		transform.setIdentity()
 		transform.setOrigin(vec(pos[0], pos[1], pos[2]))
-		transform.setRotation(new Ammo.btQuaternion(quat[0], quat[1], quat[2], quat[3]))
+		transform.setRotation(keep(new Ammo.btQuaternion(quat[0], quat[1], quat[2], quat[3])))
 		transforms.push(transform)
 
 		const motionState = new Ammo.btDefaultMotionState(transform)
@@ -476,6 +503,9 @@ const createPhysicsContext = ({ Ammo, themeData, options, random }) => {
 			try { Ammo.destroy(shape) } catch (e) {}
 		}
 		try { Ammo.destroy(physicsWorld) } catch (e) {}
+		for (const object of [solver, broadphase, dispatcher, ...temps]) {
+			try { Ammo.destroy(object) } catch (e) {}
+		}
 		try { Ammo.destroy(collisionConfiguration) } catch (e) {}
 		try { Ammo.destroy(tmpBtTrans) } catch (e) {}
 	}
@@ -612,14 +642,20 @@ export const simulateRollWithLoaders = async ({
 		throw error
 	}
 
+	// the notation as a whole, whether it came as one string or as repeated `dice` params
+	if (String(notation).length > defaultRollOptions.maxNotationLength) {
+		const error = new Error(`Roll notation is too long. Maximum length is ${defaultRollOptions.maxNotationLength} characters.`)
+		error.statusCode = 400
+		throw error
+	}
+
 	const cleanIncomingOptions = Object.fromEntries(Object.entries(incomingOptions).filter(([, value]) => value !== undefined))
-	const options = {
+	const options = clampOptions({
 		...defaultRollOptions,
 		...cleanIncomingOptions,
 		theme,
 		themeColor,
-	}
-	options.maxDurationMs = Math.max(1000, Math.min(Number(options.maxDurationMs) || defaultRollOptions.maxDurationMs, 30000))
+	})
 
 	if (typeof getAmmo !== 'function' || typeof loadThemeData !== 'function') {
 		throw new Error('simulateRollWithLoaders requires getAmmo and loadThemeData loader functions.')
