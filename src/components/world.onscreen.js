@@ -177,9 +177,9 @@ class WorldOnscreen {
 
 	async loadTheme(options) {
 		// await loadTheme(theme, this.config.origin + this.config.assetPath, this.#scene)
-		const {theme, basePath, material, meshFilePath, meshName} = options
+		const {theme, basePath, envPath, material, meshFilePath, meshName} = options
 		// load the textures and create the materials needed for this theme
-		await this.#themeLoader.load({theme,basePath,material})
+		await this.#themeLoader.load({theme,basePath,envPath,material})
 	
 		// Load the 3D meshes declared by the theme and return the collider mesh data to be passed on to the physics worker
 		// don't load same models twice

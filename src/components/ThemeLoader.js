@@ -1,5 +1,7 @@
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
+import { FresnelParameters } from '@babylonjs/core/Materials/fresnelParameters'
+import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { CustomMaterial } from '@babylonjs/materials/custom/customMaterial';
 import { SerializationHelper } from '@babylonjs/core/Misc/decorators'
 import { deepCopy } from '../helpers'
@@ -54,6 +56,7 @@ class ThemeLoader {
     }
 
     diceMaterial.allowShaderHotSwapping = false
+    this.applyReflection([diceMaterial], options)
 
     // other fun params for the future
     // diceMaterial.useAlphaFromDiffuseTexture
@@ -118,6 +121,33 @@ class ThemeLoader {
     }
     // this must be set again for some reason - does not clone
     diceMatDark.AddAttribute('customColor')
+    // after the clone, which would otherwise copy the texture instead of sharing it
+    this.applyReflection([diceMatLight, diceMatDark], options)
+  }
+
+  // Opt-in: a theme names an equirectangular image in the shared environments folder, and a strength.
+  // Each theme has its own level, so its own Texture; Babylon keeps one GPU copy per url.
+  applyReflection(materials, {material: matParams, envPath}) {
+    if(!matParams.reflectionTexture) return
+    const texture = new Texture(`${envPath}${matParams.reflectionTexture}`, this.scene)
+    texture.coordinatesMode = Texture.EQUIRECTANGULAR_MODE
+    texture.level = matParams.reflectionLevel ?? 0.3
+    // Optional fresnel: reflectionFaceOn (0-1) is the share of the reflection kept on faces looking at the camera,
+    // the full level shows at grazing angles (bevels, tilted dice). reflectionTint (#rrggbb) colours it, so a
+    // metal's colour can come from the reflection. Babylon's term is high face-on (left colour) and low at grazing (right).
+    const {reflectionFaceOn: faceOn, reflectionTint: tint} = matParams
+    materials.forEach(material => {
+      material.reflectionTexture = texture
+      if(faceOn !== undefined || tint){
+        const edge = tint ? Color3.FromHexString(tint) : Color3.White()
+        material.reflectionFresnelParameters = new FresnelParameters({
+          bias: 0,
+          power: matParams.reflectionFresnelPower ?? 2,
+          leftColor: edge.scale(faceOn ?? 1),
+          rightColor: edge,
+        })
+      }
+    })
   }
 
   async getTexture(type, options){

@@ -514,6 +514,7 @@ class WorldFacade {
 		Object.assign(themeData,
 			{
 				basePath,
+				envPath: `${this.config.origin}${this.config.assetPath}environments/`,
 				meshFilePath,
 				meshName,
 				theme,
