@@ -7835,7 +7835,7 @@ function ti(d = bs) {
   const { enableShadows: e, shadowTransparency: t, intensity: i, scene: r } = d, s = new ve("DirectionalLight", new A(-0.3, -1, 0.4), r);
   s.position = new A(-50, 65, -50), s.intensity = 0.65 * i;
   const n = new Mt("HemisphericLight", new A(1, 1, 0), r);
-  return n.intensity = 0.4 * i, e && (s.shadowMinZ = 1, s.shadowMaxZ = 70, s.shadowGenerator = new C(2048, s), s.shadowGenerator.useCloseExponentialShadowMap = !0, s.shadowGenerator.darkness = t), { directional: s, hemispheric: n };
+  return n.intensity = 0.4 * i, e && (s.shadowMinZ = 1, s.shadowMaxZ = 70, s.shadowGenerator = new C(2048, s), r.getEngine()._features.supportShadowSamplers ? (s.shadowGenerator.usePercentageCloserFiltering = !0, s.shadowGenerator.filteringQuality = C.QUALITY_MEDIUM) : s.shadowGenerator.useCloseExponentialShadowMap = !0, s.shadowGenerator.darkness = t), { directional: s, hemispheric: n };
 }
 function fi(d) {
   let t = [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 8, 9, 10, 8, 10, 11, 12, 13, 14, 12, 14, 15, 16, 17, 18, 16, 18, 19, 20, 21, 22, 20, 22, 23];

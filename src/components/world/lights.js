@@ -22,7 +22,15 @@ function createLights(options = defaultOptions) {
     d_light.shadowMaxZ = 70
 		// d_light.autoCalcShadowZBounds = true
     d_light.shadowGenerator = new ShadowGenerator(2048, d_light);
-    d_light.shadowGenerator.useCloseExponentialShadowMap = true; // best
+    // Depth-compare (PCF) shadows where the GPU has shadow samplers (WebGL2): smooth edges for about a third of the
+    // close-exponential shadow pass's fill work, the pass that dominated a rolling frame on a phone-sized canvas.
+    // Without them Babylon would swap PCF for Poisson sampling, so those devices keep the old shadows.
+    if (scene.getEngine()._features.supportShadowSamplers) {
+      d_light.shadowGenerator.usePercentageCloserFiltering = true
+      d_light.shadowGenerator.filteringQuality = ShadowGenerator.QUALITY_MEDIUM
+    } else {
+      d_light.shadowGenerator.useCloseExponentialShadowMap = true
+    }
     d_light.shadowGenerator.darkness = shadowTransparency
     // d_light.shadowGenerator.usePoissonSampling = true
     // d_light.shadowGenerator.bias = .01
