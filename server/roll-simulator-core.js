@@ -385,7 +385,13 @@ const createPhysicsContext = ({ Ammo, themes, options, random }) => {
 
 	const createConvexHull = (mesh, scale) => {
 		const convexMesh = new Ammo.btConvexHullShape()
+		// The collider meshes repeat each corner once per triangle (2.5-5 times); every contact test scans all the
+		// hull's points, so each corner goes in once. The hull, and so every recording, is the same.
+		const seen = new Set()
 		for (let i = 0; i < mesh.positions.length; i += 3) {
+			const key = `${mesh.positions[i]},${mesh.positions[i + 1]},${mesh.positions[i + 2]}`
+			if (seen.has(key)) continue
+			seen.add(key)
 			convexMesh.addPoint(vec(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]), true)
 		}
 		convexMesh.setLocalScaling(vec(mesh.scaling[0] * scale, mesh.scaling[1] * scale, mesh.scaling[2] * scale))

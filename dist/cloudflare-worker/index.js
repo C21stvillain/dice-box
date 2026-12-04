@@ -58812,7 +58812,11 @@ var createPhysicsContext = /* @__PURE__ */ __name(({ Ammo, themes, options, rand
   }, "setStartPosition");
   const createConvexHull = /* @__PURE__ */ __name((mesh, scale) => {
     const convexMesh = new Ammo.btConvexHullShape();
+    const seen = /* @__PURE__ */ new Set();
     for (let i = 0; i < mesh.positions.length; i += 3) {
+      const key = `${mesh.positions[i]},${mesh.positions[i + 1]},${mesh.positions[i + 2]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       convexMesh.addPoint(vec(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]), true);
     }
     convexMesh.setLocalScaling(vec(mesh.scaling[0] * scale, mesh.scaling[1] * scale, mesh.scaling[2] * scale));
