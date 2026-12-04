@@ -1,7 +1,7 @@
 // Self-check of the roll server (the Cloudflare worker runs the same core): node scripts/verify-roll-server.js
 import assert from 'node:assert/strict'
 
-import { expectedFaces, readFaces, restsFlat } from './read-trace.js'
+import { FAMILIES, expectedFaces, readFaces, restsFlat } from './read-trace.js'
 import { simulateRoll } from '../server/roll-simulator.js'
 import { percentileValue } from '../src/helpers/percentile.js'
 import { retryAfterSeconds, takeToken } from '../workers/dice-roll/rateLimit.js'
@@ -49,11 +49,11 @@ await check('the binding can refuse, its failure does not, and an unnamed client
 })
 
 const ALL_DICE = '1d4+1d6+1d8+1d10+1d12+1d20+1d100'
-const MESH_NAMES = { default: 'default', smooth: 'smoothDice' }
+const MESH_NAMES = { default: 'default', smooth: 'smoothDice', smoothPip: 'smoothPipDice' }
 
 await check('each die is simulated and read on its own mesh family', async () => {
-	for (const theme of ['default', 'smooth']) {
-		const other = theme === 'default' ? 'smooth' : 'default'
+	for (const [index, theme] of FAMILIES.entries()) {
+		const other = FAMILIES[(index + 1) % FAMILIES.length]
 		for (let i = 0; i < 10; i++) {
 			const trace = await simulateRoll({ notation: ALL_DICE, theme, mesh: `d6:${other},d20:${other},d100:${other}`, seed: `m${i}` })
 			const { renderDice } = trace.metadata
@@ -74,7 +74,7 @@ await check('a percentile roll is its tens plus its ones, and 00 with 0 is 100',
 	assert.equal(percentileValue(0, 10), 100)
 	assert.equal(percentileValue(90, 10), 90)
 	assert.equal(percentileValue(0, 7), 7)
-	for (const theme of ['default', 'smooth']) {
+	for (const theme of FAMILIES) {
 		let doubleZeros = 0
 		for (let i = 0; i < 400; i++) {
 			const trace = await simulateRoll({ notation: '1d100', theme, seed: `p${i}` })
@@ -90,7 +90,7 @@ await check('a percentile roll is its tens plus its ones, and 00 with 0 is 100',
 })
 
 await check('dice do not freeze leaning', async () => {
-	for (const theme of ['default', 'smooth']) {
+	for (const theme of FAMILIES) {
 		for (const notation of ['1d4', '1d6', '1d8', '1d10', '1d12', '1d20']) {
 			let leaning = 0
 			for (let i = 0; i < 100; i++) {

@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises'
 
 const root = new URL('../public/assets/dice-box/themes/', import.meta.url)
-const meshes = {
-	default: JSON.parse(await readFile(new URL('default/default.json', root))),
-	smooth: JSON.parse(await readFile(new URL('smooth/smoothDice.json', root))),
-}
+const readJson = async file => JSON.parse(await readFile(new URL(file, root)))
+export const FAMILIES = ['default', 'smooth', 'smoothPip']
+const configs = Object.fromEntries(await Promise.all(FAMILIES.map(async family => [family, await readJson(`${family}/theme.config.json`)])))
+const meshes = Object.fromEntries(await Promise.all(FAMILIES.map(async family => [family, await readJson(`${family}/${configs[family].meshFile}`)])))
 
 // The value on the collider face that points up (down for a d4) in the die's last frame.
 const topFace = (family, dieType, [qx, qy, qz, qw]) => {

@@ -4,6 +4,8 @@ import defaultMeshData from '../../public/assets/dice-box/themes/default/default
 import defaultThemeConfig from '../../public/assets/dice-box/themes/default/theme.config.json'
 import smoothMeshData from '../../public/assets/dice-box/themes/smooth/smoothDice.json'
 import smoothThemeConfig from '../../public/assets/dice-box/themes/smooth/theme.config.json'
+import smoothPipMeshData from '../../public/assets/dice-box/themes/smoothPip/smoothPipDice.json'
+import smoothPipThemeConfig from '../../public/assets/dice-box/themes/smoothPip/theme.config.json'
 import { simulateRollWithLoaders } from '../../server/roll-simulator-core.js'
 import { retryAfterSeconds } from './rateLimit.js'
 
@@ -29,6 +31,10 @@ const bundledThemes = {
 	smooth: {
 		meshData: smoothMeshData,
 		themeConfig: smoothThemeConfig,
+	},
+	smoothPip: {
+		meshData: smoothPipMeshData,
+		themeConfig: smoothPipThemeConfig,
 	},
 }
 
@@ -95,7 +101,7 @@ const buildThemeData = theme => {
 
 	const bundle = bundledThemes[theme]
 	if (!bundle) {
-		throw new Error(`Cloudflare Worker roll simulation bundles only 'default' and 'smooth' themes. Received '${theme}'.`)
+		throw new Error(`Cloudflare Worker roll simulation bundles only the ${Object.keys(bundledThemes).map(name => `'${name}'`).join(', ')} mesh families. Received '${theme}'.`)
 	}
 
 	const { meshData, themeConfig } = bundle

@@ -1,0 +1,27 @@
+{
+  "name": "Smooth Pip Dice",
+  "systemName": "smoothPip",
+  "author": "Frank Ali (3d-dice/dice-themes, MIT)",
+  "version": 0.2,
+  "meshName": "smoothPipDice",
+  "meshFile": "smoothPipDice.json",
+  "material": {
+    "type": "color",
+    "diffuseTexture": {
+      "light": "diffuse-light.png",
+      "dark": "diffuse-dark.png"
+    },
+    "diffuseLevel": 1,
+    "bumpTexture": "normal.png",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d20",
+    "d100"
+  ]
+}
